@@ -46,3 +46,9 @@ Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tes
 Kalender und Pipeline öffnen denselben Beitrag. Wähle eine Fassung, prüfe Titel, Kanal, Text und Medienreferenz und gib erst danach frei. Der Verlauf zeigt Einzelstände. Exportiere den Bestand vor einem Zurücksetzen als JSON. Nur „Nachrichtenkanal offen“ bestätigt eine aufgebaute Direktverbindung. Für ein neues Angebot zuerst die alte Verbindung beenden. Im lokalen Chromium-Test werden die Daten manuell ohne externen STUN-Server ausgetauscht. Die Bedienung mit Tastatur und kleinen Bildschirmen wird durch angepasste Beschriftungen und Rückmeldungen unterstützt.
 
 Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tests/verify.cjs im Projektordner ausführen. Die Prüfung verwendet eine temporäre Kopie mit lokalem Testzugriff, getrennte Browserkontexte und synthetische Daten. Die WebMCP-Profile werden durch Testdoubles bereitgestellt. Der Chromium-Test koppelt zwei isolierte Browserkontexte per WebRTC ohne externe ICE-Server. Die Prüfung ersetzt keine Abnahme auf physischen Geräten.
+
+## Ungesicherte Entwürfe schützen und Kalenderzeilen falten
+
+Vor dem Verwerfen eines Entwurfs und vor dem Löschen von Bildern und Hashtag-Gruppen steht eine Rückfrage. Die ICS-Ausgabe bricht lange Zeilen nach spätestens 75 UTF-8-Bytes um.
+
+Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tests/verify.cjs im Projektordner ausführen. Die Prüfung verwendet eine temporäre Kopie mit lokalem Testzugriff, getrennte Browserkontexte und synthetische Daten. Die WebMCP-Profile werden durch Testdoubles bereitgestellt. Der Chromium-Test koppelt zwei isolierte Browserkontexte per WebRTC ohne externe ICE-Server. Die Prüfung ersetzt keine Abnahme auf physischen Geräten.
