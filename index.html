@@ -519,6 +519,102 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       return raw ? JSON.parse(raw) : null;
     } catch (e) { return null; }
   }
+  // Löschmarken gehören in den Snapshot. Sie enthalten keine Texte oder Anhänge.
+  // Nur eine explizite Wiederherstellung erzeugt eine höhere Generation.
+  const conflictKey="social-media-planner:local-conflicts:v1";
+  let conflicts=[];
+  try{const items=JSON.parse(localStorage.getItem(conflictKey));if(Array.isArray(items))conflicts=items}catch{}
+  function showConflicts(){
+    let btn=document.getElementById("syncConflicts");
+    if(!conflicts.length){btn?.remove();return}
+    if(!btn){
+      btn=document.createElement("button");btn.id="syncConflicts";btn.className="btn";
+      btn.onclick=()=>{
+        const d=document.createElement("dialog"),title=document.createElement("h2"),explain=document.createElement("p");
+        title.textContent="Lokal gesicherte Bearbeitungen";
+        explain.textContent="Diese Einträge wurden gleichzeitig gelöscht und bearbeitet. Sie bleiben aus der gemeinsamen Ansicht entfernt. Die Kopien sind nur in diesem Browser verfügbar.";
+        d.style.padding="18px";d.append(title,explain);
+        for(const entry of conflicts){
+          const details=document.createElement("details"),summary=document.createElement("summary"),pre=document.createElement("pre");
+          summary.textContent=(entry.row.title||entry.row.name||entry.row.id)+" · "+new Date(entry.at).toLocaleString("de-DE");
+          pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere";
+          pre.textContent=JSON.stringify(entry.row,null,2);details.append(summary,pre);d.append(details)
+        }
+        const action=(label,fn)=>{const a=document.createElement("button");a.textContent=label;a.className="btn";a.onclick=fn;d.append(a)};
+        action("Kopien als JSON sichern",()=>{
+          const a=document.createElement("a");
+          a.download="social-media-planner-konflikte.json";a.href=URL.createObjectURL(new Blob([JSON.stringify(conflicts,null,2)],{type:"application/json"}));
+          a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+        });
+        action("Lokale Kopien löschen",()=>{
+          if(!confirm("Alle lokalen Konfliktkopien löschen?"))return;
+          try{localStorage.removeItem(conflictKey)}catch{}
+          conflicts=[];showConflicts();d.close()
+        });
+        action("Schließen",()=>d.close());d.onclose=()=>d.remove();document.body.append(d);d.showModal()
+      };
+      (document.querySelector("header")||document.body).append(btn)
+    }
+    btn.textContent="Konfliktkopien ("+conflicts.length+")"
+  }
+  showConflicts();
+  const versionTime=x=>Number(x.updatedAt)||Date.parse(x.updatedAt)||Number(x.createdAt)||0;
+  function keepConflict(scope,row){
+    if(conflicts.some(x=>x.scope===scope&&x.row.id===row.id&&JSON.stringify(x.row)===JSON.stringify(row)))return;
+    conflicts.push({scope,at:Date.now(),row:structuredClone(row)});
+    try{localStorage.setItem(conflictKey,JSON.stringify(conflicts))}catch{
+      alert("Konfliktkopie nur in diesem Tab. Bitte jetzt über „Konfliktkopien“ als JSON sichern.")
+    }
+    showConflicts()
+  }
+  function removal(data,scope,row,removed=true){
+    if(!row)return;
+    const marks=data.removals??=[];
+    const prior=marks.find(x=>x.scope===scope&&x.id===row.id);
+    const op={scope,id:row.id,seq:(prior?.seq||0)+1,op:uid(),removed,seen:versionTime(row)};
+    if(prior)Object.assign(prior,op);else marks.push(op)
+  }
+  function recordChanges(before,after,scopes){
+    after.removals=structuredClone(before.removals||[]);
+    for(const scope of scopes){
+      const ids=new Set(after[scope].map(x=>x.id));
+      for(const row of before[scope])if(!ids.has(row.id))removal(after,scope,row);
+      for(const mark of after.removals){
+        if(mark.scope===scope&&mark.removed&&ids.has(mark.id))removal(after,scope,after[scope].find(x=>x.id===mark.id),false)
+      }
+    }
+  }
+  function applyRemovals(local,remote,scopes){
+    const ops=new Map(),key=(s,id)=>s+"/"+id;
+    let count=0;
+    for(const source of [local,remote]){
+      for(const m of Array.isArray(source?.removals)?source.removals:[]){
+        if(!m||!scopes.includes(m.scope)||typeof m.id!=="string"||!Number.isSafeInteger(m.seq)||m.seq<1||
+          typeof m.op!=="string"||typeof m.removed!=="boolean"||!Number.isFinite(m.seen))continue;
+        const id=key(m.scope,m.id),old=ops.get(id);
+        if(!old||m.seq>old.seq||m.seq===old.seq&&(m.removed!==old.removed?m.removed:m.op>old.op)){
+          ops.set(id,{scope:m.scope,id:m.id,seq:m.seq,removed:m.removed,op:m.op,seen:m.seen});
+          if(source===remote)count++
+        }
+      }
+    }
+    const marks=Array.from(ops.values());
+    const filter=data=>{
+      const copy={...data,removals:marks};
+      for(const scope of scopes)if(Array.isArray(copy[scope])){
+        copy[scope]=copy[scope].filter(row=>{
+          const mark=ops.get(key(scope,row?.id));
+          if(!mark?.removed)return true;
+          if(data===local){count++;if(versionTime(row)>mark.seen)keepConflict(scope,row)}
+          return false
+        })
+      }
+      return copy
+    };
+    const ours=filter(local),theirs=filter(remote);
+    return {ours,theirs,count}
+  }
+
     let writeFailed=false;
     function writeResult(ok){
       writeFailed=!ok;
@@ -610,6 +706,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     if (undoStack.length > 30) undoStack.shift();
     redoStack = [];
     const before=snapshotClone(state);mutator(state);
+    recordChanges(before,state,["posts", "media", "hashtagSets"]);
     for(const p of state.posts){
       const prev=before.posts.find(x=>x.id===p.id);
       const changed=!prev||version(p)!==version(prev);
@@ -639,7 +736,9 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   }
   function mergeStates(incoming) {
     if (!incoming || !Array.isArray(incoming.posts)) return 0;
-    let changed = 0;
+    const sync=applyRemovals(state,incoming,["posts","media","hashtagSets"]);
+    incoming=sync.theirs;state=sync.ours;
+    let changed=sync.count;
     const map = new Map(state.posts.map(p => [p.id, p]));
     for (const p of incoming.posts) {
       if(!p||typeof p.id!=="string"||typeof p.content!=="string"||p.comments&&!Array.isArray(p.comments)||p.scheduledDate&&!/^\d{4}-\d\d-\d\d$/.test(p.scheduledDate)||p.scheduledTime&&!/^\d\d:\d\d$/.test(p.scheduledTime))continue;
@@ -654,9 +753,9 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       }
     }
     state.posts = Array.from(map.values());
-    if (Array.isArray(incoming.hashtagSets)) state.hashtagSets = mergeById(state.hashtagSets, incoming.hashtagSets);
+    if(Array.isArray(incoming.hashtagSets)){const size=state.hashtagSets.length;state.hashtagSets=mergeById(state.hashtagSets,incoming.hashtagSets);changed+=state.hashtagSets.length-size}
     if(Array.isArray(incoming.media)){const prior=state.media.length;state.media=mergeById(state.media,incoming.media.filter(m=>m&&/^data:image\/(png|jpeg|webp);base64,/.test(m.dataUrl)));changed+=state.media.length-prior}
-    if (changed) { saveState(state); renderAll(); }
+    if (changed) { undoStack=[];redoStack=[];saveState(state);renderAll(); }
     return changed;
   }
 
@@ -1098,6 +1197,10 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   $("#lib-upload").onchange = e => { if (e.target.files.length) handleImageUpload(e.target.files, false); };
 
   $("#comp-save").onclick = () => {
+    if(editingId&&!state.posts.some(x=>x.id===editingId)){
+      if(!confirm("Beitrag wurde gelöscht. Aktuellen Entwurf als neuen Beitrag sichern?"))return;
+      editingId=null;$("#f-status").value="entwurf"
+    }
     const title = $("#f-title").value.trim() || "Unbenannter Beitrag";
     const data = {
       title: title, channel: $("#f-channel").value, status: $("#f-status").value,
@@ -1182,8 +1285,12 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     toast("Beispieldaten wiederhergestellt");
   };
 
-  $("#btn-undo").onclick = () => { if (!undoStack.length) return; redoStack.push(snapshotClone(state)); state = undoStack.pop(); saveState(state); renderAll(); toast("Rückgängig"); };
-  $("#btn-redo").onclick = () => { if (!redoStack.length) return; undoStack.push(snapshotClone(state)); state = redoStack.pop(); saveState(state); renderAll(); toast("Wiederholt"); };
+  $("#btn-undo").onclick = () => { if (!undoStack.length) return; redoStack.push(snapshotClone(state)); const next=undoStack.pop();
+    recordChanges(state,next,["posts", "media", "hashtagSets"]);state=next;
+    saveState(state);renderAll();collabBroadcast({type:"SYNC_STATE",payload:state}); toast("Rückgängig"); };
+  $("#btn-redo").onclick = () => { if (!redoStack.length) return; undoStack.push(snapshotClone(state)); const next=redoStack.pop();
+    recordChanges(state,next,["posts", "media", "hashtagSets"]);state=next;
+    saveState(state);renderAll();collabBroadcast({type:"SYNC_STATE",payload:state}); toast("Wiederholt"); };
 
   $("#btn-collab").onclick = () => $("#dlg-collab").showModal();
   $("#c-join").onclick = joinBroadcastRoom;
@@ -1249,7 +1356,12 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   (() => {
     const register=(name,description,execute,schema={},readOnlyHint=true)=>{
       const inputSchema={type:'object',properties:schema,additionalProperties:false,required:Object.keys(schema)};
-      const props={description,inputSchema,annotations:{readOnlyHint}};
+      const fields={"get_calendar_summary": ["posts", "approved"], "create_draft_post": ["requested"]}[name];
+      const properties=Object.fromEntries(fields.map(key=>[key,
+        ["requested","valid"].includes(key)?{type:"boolean"}:{type:"integer",minimum:0}
+      ]));
+      const outputSchema={type:"object",properties,required:fields,additionalProperties:false};
+      const props={description,inputSchema,outputSchema,annotations:{readOnlyHint}};
       try {
         const registered=typeof window.toolManager?.registerTool==='function'
           ? window.toolManager.registerTool({name,naturalLanguageProperties:{...props,title:description},execute})
