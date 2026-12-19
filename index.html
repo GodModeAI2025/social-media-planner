@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f8f8fb">
+<title>RedaktionsPlaner · Social-Media- &amp; Content-Verwalter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23613bd6'/%3E%3Crect x='14' y='18' width='36' height='30' rx='5' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cline x1='14' y1='28' x2='50' y2='28' stroke='%23fff' stroke-width='4'/%3E%3Cline x1='24' y1='13' x2='24' y2='22' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='40' y1='13' x2='40' y2='22' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='38' r='3' fill='%23fff'/%3E%3Ccircle cx='39' cy='38' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f8f8fb;--surface:#ffffff;--ink:#221e32;--sub:#666376;
+  --brand:#613bd6;--accent:#6b45e7;--deep:#4a29b7;--pale:#f1edff;
+  --edge:#e5e3eb;--teal:#12624e;--teal-bg:#e7f6f1;--error:#ab2450;--error-bg:#fdebf0;
+  --amber:#9a5b00;--amber-bg:#fff5e0;--blue:#1d5fa7;--blue-bg:#e8f2fd;
+  --shadow:0 6px 20px #29204406,0 1px 3px #20134505;
+  --radius:12px;--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--edge);padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em;margin-right:8px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;flex-shrink:0}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--sub);line-height:1.1}
+.nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.nav button{border:0;background:transparent;padding:7px 13px;border-radius:9px;color:var(--sub);font-weight:600;font-size:13.5px;transition:.15s}
+.nav button:hover,.nav button.active{background:var(--pale);color:var(--brand)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--edge);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn.danger{color:var(--error);border-color:#f0c4d2}
+.btn.danger:hover{background:var(--error-bg)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.main{max-width:1380px;margin:0 auto;padding:20px}
+.view{display:none}
+.view.active{display:block}
+.card{background:var(--surface);border:1px solid var(--edge);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card h2,.card h3{margin:0 0 12px;font-size:16px;letter-spacing:-.01em}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input[type="text"],input[type="date"],input[type="time"],input[type="search"],select,textarea{
+  border:1px solid var(--edge);border-radius:9px;padding:8px 11px;background:var(--surface);outline:none;transition:.15s
+}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--pale)}
+label.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--sub)}
+.grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--edge);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.kpi .label{font-size:12px;color:var(--sub);font-weight:600}
+.kpi .val{font-size:28px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.kpi .sub{font-size:12px;color:var(--sub);margin-top:2px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--edge);border-radius:var(--radius);overflow:hidden;background:var(--edge);gap:1px}
+.cal-head{background:var(--bg);padding:8px 10px;font-size:12px;font-weight:700;color:var(--sub);text-align:center}
+.cal-cell{background:var(--surface);min-height:118px;padding:7px;display:flex;flex-direction:column;gap:5px;transition:background .15s}
+.cal-cell.other{background:#faf9fc;color:var(--sub)}
+.cal-cell.today{background:#fbfaff;box-shadow:inset 0 2px 0 var(--brand)}
+.cal-cell.drag-over{background:var(--pale)}
+.cal-date{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.cal-add{border:0;background:transparent;color:var(--sub);font-size:15px;line-height:1;padding:0 4px;border-radius:5px;opacity:.5}
+.cal-cell:hover .cal-add{opacity:1;color:var(--brand);background:var(--pale)}
+.cal-item{padding:5px 7px;border-radius:7px;font-size:11.5px;border-left:3px solid var(--brand);background:var(--bg);cursor:grab;display:flex;flex-direction:column;gap:2px}
+.cal-item:hover{background:var(--pale)}
+.cal-item strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.cal-item span{font-size:10.5px;color:var(--sub)}
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.k-col{background:#f2f1f7;border:1px solid var(--edge);border-radius:var(--radius);padding:10px;min-height:460px;display:flex;flex-direction:column;gap:9px}
+.k-col.drag-over{background:var(--pale);border-color:var(--brand)}
+.k-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;padding:2px 4px}
+.k-count{background:var(--surface);border:1px solid var(--edge);border-radius:999px;padding:1px 8px;font-size:11.5px;font-variant-numeric:tabular-nums}
+.k-card{background:var(--surface);border:1px solid var(--edge);border-radius:10px;padding:11px;box-shadow:var(--shadow);cursor:grab;display:flex;flex-direction:column;gap:7px}
+.k-card:hover{border-color:var(--brand)}
+.k-card-title{font-weight:700;font-size:13.5px;line-height:1.3}
+.k-card-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--sub);flex-wrap:wrap;gap:4px}
+.counter-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.counter-chip{border:1px solid var(--edge);border-radius:9px;padding:7px 9px;font-size:11.5px;background:var(--bg);font-variant-numeric:tabular-nums}
+.counter-chip.over{border-color:var(--error);background:var(--error-bg);color:var(--error)}
+.counter-chip.ok{border-color:#c6e6dc;background:var(--teal-bg);color:var(--teal)}
+.preview-box{border:1px solid var(--edge);border-radius:14px;padding:16px;background:var(--surface)}
+.preview-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--pale);color:var(--brand);display:grid;place-items:center;font-weight:800}
+.preview-body{white-space:pre-wrap;font-size:14px;line-height:1.55;word-break:break-word}
+.preview-img{width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-top:10px;border:1px solid var(--edge)}
+.tag-chip{display:inline-flex;align-items:center;gap:4px;background:var(--pale);color:var(--brand);padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;border:0}
+.tag-chip:hover{background:#e2d9ff}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.media-card{border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.media-card img{width:100%;height:125px;object-fit:cover;background:var(--bg)}
+.media-card .m-info{padding:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 48px;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}
+.bar-track{height:12px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--edge)}
+.bar-fill{height:100%;background:var(--brand);border-radius:999px}
+dialog{border:1px solid var(--edge);border-radius:16px;padding:0;max-width:680px;width:94vw;box-shadow:0 24px 60px rgba(34,30,50,.22);color:var(--ink)}
+dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
+.dlg-head{padding:16px 20px;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;align-items:center}
+.dlg-head h3{margin:0;font-size:16px}
+.dlg-body{padding:18px 20px;max-height:74vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.dlg-foot{padding:12px 20px;border-top:1px solid var(--edge);display:flex;justify-content:flex-end;gap:8px}
+.comment{background:var(--bg);border:1px solid var(--edge);border-radius:9px;padding:9px 11px;font-size:13px}
+.comment-meta{font-size:11px;color:var(--sub);margin-bottom:3px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:100}
+.toast.show{opacity:1;transform:translateY(0)}
+.mono{font-family:var(--mono);font-size:12px}
+@media (max-width:960px){.grid-2,.grid-4,.counter-bar{grid-template-columns:1fr}.cal-cell{min-height:84px}}
+@media print{
+  .topbar,.actions,.btn,.no-print{display:none!important}
+  body{background:#fff}
+  .card,.kpi{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+    </div>
+    <div>RedaktionsPlaner<small>Social-Media- &amp; Content-Suite</small></div>
+  </div>
+  <nav class="nav" role="tablist">
+    <button class="active" data-view="calendar">Redaktionskalender</button>
+    <button data-view="composer">Post-Composer</button>
+    <button data-view="pipeline">Kampagnen &amp; Pipeline</button>
+    <button data-view="library">Mediathek &amp; Hashtags</button>
+    <button data-view="analytics">Analytics &amp; Export</button>
+  </nav>
+  <div class="actions">
+    <button class="btn sm" id="btn-undo" title="Rückgängig">↶</button>
+    <button class="btn sm" id="btn-redo" title="Wiederholen">↷</button>
+    <button class="btn" id="btn-collab"><span class="dot" id="collab-dot" style="background:#999"></span>Kollaboration</button>
+    <button class="btn primary" id="btn-new-post">+ Neuer Beitrag</button>
+  </div>
+</header>
+
+<main class="main">
+  <section id="view-calendar" class="view active">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="btn" id="cal-prev">← Zurück</button>
+        <strong id="cal-label" style="min-width:170px;text-align:center;font-size:16px"></strong>
+        <button class="btn" id="cal-next">Weiter →</button>
+        <button class="btn" id="cal-today">Heute</button>
+      </div>
+      <div class="toolbar-group">
+        <select id="cal-mode">
+          <option value="month">Monatsansicht</option>
+          <option value="week">Wochenansicht</option>
+        </select>
+        <select id="cal-filter-channel">
+          <option value="">Alle Kanäle</option>
+          <option value="business">Business-Feed (3.000 Z.)</option>
+          <option value="microblog">Microblog (280 Z.)</option>
+          <option value="visual">Visual-Feed (2.200 Z.)</option>
+          <option value="newsletter">Newsletter / Blog</option>
+        </select>
+      </div>
+    </div>
+    <div id="cal-container"></div>
+  </section>
+
+  <section id="view-composer" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:10px">
+          <h2 id="comp-heading" style="margin:0">Beitrag verfassen</h2>
+          <div class="toolbar-group">
+            <button class="btn sm" id="comp-reset">Neu</button>
+            <button class="btn sm danger" id="comp-delete" style="display:none">Löschen</button>
+            <button class="btn sm primary" id="comp-save">Speichern</button>
+          </div>
+        </div>
+        <div style="display:grid;gap:12px">
+          <label class="field">Titel / Arbeitstitel
+            <input type="text" id="f-title" placeholder="z. B. Produkt-Update Q1: Lokale KI im Browser">
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+            <label class="field">Primärkanal
+              <select id="f-channel">
+                <option value="business">Business-Feed (3.000 Z.)</option>
+                <option value="microblog">Microblog (280 Z.)</option>
+                <option value="visual">Visual-Feed (2.200 Z.)</option>
+                <option value="newsletter">Newsletter / Blog</option>
+              </select>
+            </label>
+            <label class="field">Status
+              <select id="f-status">
+                <option value="idee">Idee</option>
+                <option value="entwurf">Entwurf</option>
+                <option value="review">Review</option>
+                <option value="geplant">Geplant</option>
+                <option value="veroeffentlicht">Veröffentlicht</option>
+              </select>
+            </label>
+            <label class="field">Kampagne
+              <input type="text" id="f-campaign" list="campaign-list" placeholder="z. B. KI-Praxis">
+              <datalist id="campaign-list"></datalist>
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <label class="field">Veröffentlichungsdatum
+              <input type="date" id="f-date">
+            </label>
+            <label class="field">Uhrzeit
+              <input type="time" id="f-time" value="09:00">
+            </label>
+          </div>
+          <label class="field">Beitragstext
+            <textarea id="f-content" rows="8" placeholder="Schreibe deinen Beitrag …"></textarea>
+          </label>
+          <div class="counter-bar" id="comp-counters"></div>
+          <div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--sub);margin-bottom:6px">Hashtag-Sets schnell einfügen</div>
+            <div id="comp-hashtag-sets" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end">
+            <label class="field">Medium aus Mediathek verknüpfen
+              <select id="f-media"><option value="">— Kein Bild —</option></select>
+            </label>
+            <label class="btn">Bild hochladen<input type="file" id="comp-upload" accept="image/*" hidden></label>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:10px">
+            <h2 style="margin:0">Live-Vorschau</h2>
+            <span class="pill" id="prev-channel-pill" style="background:var(--pale);color:var(--brand)"></span>
+          </div>
+          <div class="preview-box">
+            <div class="preview-head">
+              <div class="avatar">MZ</div>
+              <div>
+                <div style="font-weight:700;font-size:14px">Redaktionsteam</div>
+                <div style="font-size:12px;color:var(--sub)" id="prev-meta">Geplant · Heute</div>
+              </div>
+            </div>
+            <div class="preview-body" id="prev-body"></div>
+            <img id="prev-img" class="preview-img" style="display:none" alt="Beitragsbild">
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Team-Review &amp; Kommentare</h2>
+          <div id="comp-comments" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="comment-input" placeholder="Review-Kommentar hinzufügen …" style="flex:1">
+            <button class="btn" id="btn-add-comment">Senden</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-pipeline" class="view">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input type="search" id="pipe-search" placeholder="Beiträge durchsuchen …" style="min-width:240px">
+        <select id="pipe-campaign"><option value="">Alle Kampagnen</option></select>
+      </div>
+      <div style="font-size:12.5px;color:var(--sub)">Ziehe Karten per Drag-and-Drop in die nächste Redaktionsphase.</div>
+    </div>
+    <div class="kanban" id="kanban-board"></div>
+  </section>
+
+  <section id="view-library" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0">Lokale Mediathek (IndexedDB)</h2>
+          <label class="btn primary">+ Bild hinzufügen<input type="file" id="lib-upload" accept="image/*" multiple hidden></label>
+        </div>
+        <div class="media-grid" id="media-grid"></div>
+      </div>
+      <div class="card">
+        <h2>Hashtag-Sets verwalten</h2>
+        <div style="display:grid;gap:8px;margin-bottom:14px">
+          <input type="text" id="hs-name" placeholder="Set-Name (z. B. KI &amp; Praxis)">
+          <input type="text" id="hs-tags" placeholder="#KI #Digitalisierung #BrowserApps #OpenSource">
+          <button class="btn primary" id="btn-add-hs">Hashtag-Set speichern</button>
+        </div>
+        <div id="hs-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-analytics" class="view">
+    <div class="grid-4" id="kpi-row" style="margin-bottom:18px"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Verteilung nach Kanal &amp; Status</h2>
+        <div id="chart-channels" style="margin-bottom:18px"></div>
+        <div id="chart-status"></div>
+      </div>
+      <div class="card">
+        <h2>Export, Import &amp; Datensicherung</h2>
+        <p style="font-size:13.5px;color:var(--sub);margin-top:0">Alle Formate werden lokal im Browser erzeugt. JSON-Import führt Beiträge verlustfrei per Zeitstempel zusammen.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+          <button class="btn primary" id="exp-json">JSON-Backup exportieren</button>
+          <button class="btn" id="exp-csv">CSV-Tabelle exportieren</button>
+          <button class="btn" id="exp-ics">Kalender (.ics) exportieren</button>
+          <button class="btn" onclick="window.print()">Drucken / PDF</button>
+        </div>
+        <label class="btn">JSON importieren &amp; mergen<input type="file" id="imp-json" accept=".json,application/json" hidden></label>
+        <button class="btn danger" id="btn-reset-demo" style="margin-left:8px">Beispieldaten zurücksetzen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg-collab">
+  <div class="dlg-head">
+    <h3>P2P Team-Review &amp; Kollaboration (4-Schichten-Modell)</h3>
+    <button class="btn sm" onclick="document.getElementById('dlg-collab').close()">✕</button>
+  </div>
+  <div class="dlg-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label class="field">Dein Name (für Kommentare)
+        <input type="text" id="c-name" value="Mark">
+      </label>
+      <label class="field">Raum-Code (BroadcastChannel)
+        <div style="display:flex;gap:6px">
+          <input type="text" id="c-room" value="REDAKTION-2026" style="flex:1">
+          <button class="btn primary" id="c-join">Verbinden</button>
+        </div>
+      </label>
+    </div>
+    <div class="comment" id="c-status-box">Schicht 1 (BroadcastChannel): Bereit. Öffne diese Datei in einem zweiten Tab mit demselben Raum-Code für sofortigen Live-Sync.</div>
+
+    <div style="border-top:1px solid var(--edge);padding-top:12px">
+      <strong style="font-size:13.5px">Schicht 2: WebRTC DataChannel (Geräteübergreifend ohne Server)</strong>
+      <label class="field" style="margin-top:8px">ICE-Server (STUN/TURN JSON, optional)
+        <input type="text" id="c-ice" class="mono" value='[{"urls":"stun:stun.l.google.com:19302"}]'>
+      </label>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn" id="rtc-offer">1. Offer erstellen (Host)</button>
+        <button class="btn" id="rtc-answer">2. Offer einfügen &amp; Answer erzeugen (Gast)</button>
+        <button class="btn" id="rtc-accept">3. Answer übernehmen (Host)</button>
+      </div>
+      <textarea id="rtc-sdp" rows="4" class="mono" style="width:100%;margin-top:8px" placeholder="SDP-Block hier kopieren oder einfügen …"></textarea>
+    </div>
+
+    <div style="border-top:1px solid var(--edge);padding-top:12px">
+      <strong style="font-size:13.5px">Schicht 3: URL-Hash-Snapshot teilen</strong>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" id="btn-share-url">Komprimierten Teilen-Link erzeugen &amp; kopieren</button>
+      </div>
+      <input type="text" id="share-url-out" readonly class="mono" style="width:100%;margin-top:6px" placeholder="Link erscheint hier …">
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" onclick="document.getElementById('dlg-collab').close()">Schließen</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const CHANNELS = {
+    business:   { name: "Business-Feed", max: 3000, color: "#613bd6" },
+    microblog:  { name: "Microblog",     max: 280,  color: "#1d5fa7" },
+    visual:     { name: "Visual-Feed",   max: 2200, color: "#ab2450" },
+    newsletter: { name: "Newsletter/Blog", max: 0,  color: "#12624e" }
+  };
+  const STATUSES = [
+    { id: "idee", label: "Idee" },
+    { id: "entwurf", label: "Entwurf" },
+    { id: "review", label: "Review" },
+    { id: "geplant", label: "Geplant" },
+    { id: "veroeffentlicht", label: "Veröffentlicht" }
+  ];
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const uid = () => "id_" + Math.random().toString(36).slice(2, 9) + "_" + Date.now().toString(36);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const isoDate = d => d.toISOString().slice(0, 10);
+
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  const DB_NAME = "redaktionsplaner_db_v1";
+  const STORE_KEY = "redaktionsplaner_state_v1";
+  let idb = null;
+  function openDB() {
+    return new Promise(resolve => {
+      if (!("indexedDB" in window)) return resolve(null);
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("kv");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  async function loadState() {
+    idb = await openDB();
+    if (idb) {
+      const val = await new Promise(res => {
+        try {
+          const tx = idb.transaction("kv", "readonly");
+          const r = tx.objectStore("kv").get("state");
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => res(null);
+        } catch (e) { res(null); }
+      });
+      if (val) return val;
+    }
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  async function saveState(st) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...st, media: st.media.slice(0, 10) })); } catch (e) {}
+    if (idb) {
+      try {
+        const tx = idb.transaction("kv", "readwrite");
+        tx.objectStore("kv").put(st, "state");
+      } catch (e) {}
+    }
+  }
+
+  function makeDemoState() {
+    const now = new Date();
+    const d = offset => { const x = new Date(now); x.setDate(x.getDate() + offset); return isoDate(x); };
+    return {
+      schemaVersion: 1,
+      posts: [
+        {
+          id: "p_demo_1", title: "HTML-Only Business-Apps: Warum lokale Tools gewinnen",
+          content: "Keine Cloud-Pflicht, keine Abos, volle Datensouveränität: Mit IndexedDB, WebRTC und WebGPU laufen komplette Business-Werkzeuge direkt in einer einzigen HTML-Datei.\n\nWelche App nutzt ihr am liebsten lokal?\n\n#HTMLOnly #LocalFirst #WebStandards #Datenschutz",
+          channel: "business", status: "geplant", scheduledDate: d(1), scheduledTime: "08:30",
+          campaign: "Web-Standards 2026", mediaId: "",
+          comments: [{ id: "c1", author: "Lisa", text: "Starker Einstieg! Vielleicht noch ein konkretes Beispiel im 2. Absatz?", createdAt: Date.now() - 3600000 }],
+          updatedAt: Date.now() - 3000000
+        },
+        {
+          id: "p_demo_2", title: "Kurz-Tipp: BroadcastChannel für Multi-Tab-Sync",
+          content: "3 Zeilen Vanilla JS und zwei Browser-Tabs sprechen live miteinander — ganz ohne Server. Perfekt für lokale Dashboards und Team-Demos! #JavaScript #WebAPI",
+          channel: "microblog", status: "review", scheduledDate: d(2), scheduledTime: "12:15",
+          campaign: "Dev-Tipps", mediaId: "", comments: [], updatedAt: Date.now() - 2500000
+        },
+        {
+          id: "p_demo_3", title: "Visual-Carousel: 5 Regeln für saubere KI-Governance",
+          content: "Slide 1: Klarer Zweck vor Tool-Auswahl.\nSlide 2: Transparenz gegenüber Nutzenden.\nSlide 3: Datenminimierung als Standard.\nSlide 4: Menschliche Kontrolle bei kritischen Entscheidungen.\nSlide 5: Offene Formate statt Vendor-Lock-in.\n\n#KIGovernance #Praxis #Compliance",
+          channel: "visual", status: "entwurf", scheduledDate: d(4), scheduledTime: "17:00",
+          campaign: "KI-Praxis", mediaId: "", comments: [], updatedAt: Date.now() - 2000000
+        },
+        {
+          id: "p_demo_4", title: "Monatsausgabe: Die besten Browser-APIs im Überblick",
+          content: "In dieser Ausgabe beleuchten wir, wie moderne Browser zu vollwertigen Anwendungsplattformen geworden sind: von WebRTC-Datenkanälen über IndexedDB bis zur CompressionStream-API.",
+          channel: "newsletter", status: "veroeffentlicht", scheduledDate: d(-2), scheduledTime: "09:00",
+          campaign: "Newsletter", mediaId: "", comments: [], updatedAt: Date.now() - 5000000
+        },
+        {
+          id: "p_demo_5", title: "Podcast-Teaser: Produktivität ohne Tool-Overload",
+          content: "Neue Folge in Vorbereitung: Wie konsolidierte Werkzeuge Fokus zurückbringen.",
+          channel: "business", status: "idee", scheduledDate: d(6), scheduledTime: "10:00",
+          campaign: "Podcast", mediaId: "", comments: [], updatedAt: Date.now() - 1000000
+        }
+      ],
+      media: [],
+      hashtagSets: [
+        { id: "hs1", name: "KI & Praxis", tags: ["#KI", "#Praxis", "#Digitalisierung", "#Automatisierung"] },
+        { id: "hs2", name: "Web-Standards", tags: ["#HTMLOnly", "#LocalFirst", "#WebRTC", "#OpenSource"] },
+        { id: "hs3", name: "Redaktion", tags: ["#ContentPlanung", "#Kommunikation", "#B2B"] }
+      ]
+    };
+  }
+
+  let state = makeDemoState();
+  let undoStack = [], redoStack = [];
+  let calCursor = new Date();
+  let editingId = null;
+
+  function snapshotClone(s) { return JSON.parse(JSON.stringify(s)); }
+  function commit(mutator, broadcast) {
+    if (broadcast === undefined) broadcast = true;
+    undoStack.push(snapshotClone(state));
+    if (undoStack.length > 30) undoStack.shift();
+    redoStack = [];
+    mutator(state);
+    saveState(state);
+    renderAll();
+    if (broadcast) collabBroadcast({ type: "SYNC_STATE", payload: state });
+  }
+
+  function mergeById(a, b) {
+    const m = new Map();
+    for (const x of (a || [])) m.set(x.id, x);
+    for (const x of (b || [])) if (!m.has(x.id)) m.set(x.id, x);
+    return Array.from(m.values());
+  }
+  function mergeStates(incoming) {
+    if (!incoming || !Array.isArray(incoming.posts)) return 0;
+    let changed = 0;
+    const map = new Map(state.posts.map(p => [p.id, p]));
+    for (const p of incoming.posts) {
+      const cur = map.get(p.id);
+      if (!cur || (p.updatedAt || 0) > (cur.updatedAt || 0)) {
+        const mergedComments = mergeById(cur ? cur.comments : [], p.comments || []);
+        map.set(p.id, { ...p, comments: mergedComments });
+        changed++;
+      } else if (cur && Array.isArray(p.comments)) {
+        const mc = mergeById(cur.comments || [], p.comments);
+        if (mc.length !== (cur.comments || []).length) { cur.comments = mc; changed++; }
+      }
+    }
+    state.posts = Array.from(map.values());
+    if (Array.isArray(incoming.hashtagSets)) state.hashtagSets = mergeById(state.hashtagSets, incoming.hashtagSets);
+    if (Array.isArray(incoming.media)) state.media = mergeById(state.media, incoming.media);
+    if (changed) { saveState(state); renderAll(); }
+    return changed;
+  }
+
+  function switchView(name) {
+    $$(".nav button").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+    $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+    renderAll();
+  }
+  $$(".nav button").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+
+  function renderCalendar() {
+    const mode = $("#cal-mode").value;
+    const chFilter = $("#cal-filter-channel").value;
+    const posts = state.posts.filter(p => !chFilter || p.channel === chFilter);
+    const months = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+    const days = ["Mo","Di","Mi","Do","Fr","Sa","So"];
+    const todayStr = isoDate(new Date());
+
+    const cells = [];
+    if (mode === "month") {
+      const y = calCursor.getFullYear(), m = calCursor.getMonth();
+      $("#cal-label").textContent = months[m] + " " + y;
+      const first = new Date(y, m, 1);
+      const startOffset = (first.getDay() + 6) % 7;
+      const start = new Date(y, m, 1 - startOffset);
+      for (let i = 0; i < 42; i++) {
+        const dt = new Date(start); dt.setDate(start.getDate() + i);
+        cells.push({ dt: dt, other: dt.getMonth() !== m });
+      }
+    } else {
+      const cur = new Date(calCursor);
+      const startOffset = (cur.getDay() + 6) % 7;
+      const monday = new Date(cur); monday.setDate(cur.getDate() - startOffset);
+      const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+      $("#cal-label").textContent = "KW · " + monday.toLocaleDateString("de-DE") + " – " + sunday.toLocaleDateString("de-DE");
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(monday); dt.setDate(monday.getDate() + i);
+        cells.push({ dt: dt, other: false });
+      }
+    }
+
+    const parts = ['<div class="cal-grid">'];
+    days.forEach(d => parts.push('<div class="cal-head">' + d + '</div>'));
+    cells.forEach(cell => {
+      const dt = cell.dt;
+      const ds = isoDate(dt);
+      const dayPosts = posts.filter(p => p.scheduledDate === ds).sort((a,b) => (a.scheduledTime||"").localeCompare(b.scheduledTime||""));
+      parts.push('<div class="cal-cell ' + (cell.other ? "other " : "") + (ds === todayStr ? "today" : "") + '" data-date="' + ds + '">');
+      parts.push('<div class="cal-date"><span>' + dt.getDate() + '.' + (dt.getMonth()+1) + '.</span><button class="cal-add" data-add-date="' + ds + '" title="Beitrag planen">+</button></div>');
+      dayPosts.forEach(p => {
+        const ch = CHANNELS[p.channel] || CHANNELS.business;
+        parts.push('<div class="cal-item" draggable="true" data-post-id="' + esc(p.id) + '" style="border-left-color:' + ch.color + '"><strong>' + esc(p.title) + '</strong><span>' + esc(p.scheduledTime || "") + ' · ' + esc(ch.name) + '</span></div>');
+      });
+      parts.push('</div>');
+    });
+    parts.push('</div>');
+    $("#cal-container").innerHTML = parts.join("");
+
+    $$("[data-add-date]").forEach(btn => btn.addEventListener("click", e => {
+      e.stopPropagation();
+      openPostInComposer(null, btn.dataset.addDate);
+    }));
+    $$(".cal-item").forEach(item => {
+      item.addEventListener("click", () => openPostInComposer(item.dataset.postId));
+      item.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", item.dataset.postId));
+    });
+    $$(".cal-cell").forEach(cell => {
+      cell.addEventListener("dragover", e => { e.preventDefault(); cell.classList.add("drag-over"); });
+      cell.addEventListener("dragleave", () => cell.classList.remove("drag-over"));
+      cell.addEventListener("drop", e => {
+        e.preventDefault(); cell.classList.remove("drag-over");
+        const id = e.dataTransfer.getData("text/plain");
+        const newDate = cell.dataset.date;
+        if (id && newDate) {
+          commit(st => {
+            const p = st.posts.find(x => x.id === id);
+            if (p) { p.scheduledDate = newDate; p.updatedAt = Date.now(); }
+          });
+          toast("Beitrag auf " + newDate + " verschoben");
+        }
+      });
+    });
+  }
+
+  function openPostInComposer(id, presetDate) {
+    editingId = id;
+    const p = id ? state.posts.find(x => x.id === id) : null;
+    $("#comp-heading").textContent = p ? "Beitrag bearbeiten" : "Neuen Beitrag verfassen";
+    $("#comp-delete").style.display = p ? "" : "none";
+    $("#f-title").value = p ? p.title : "";
+    $("#f-channel").value = p ? p.channel : "business";
+    $("#f-status").value = p ? p.status : "entwurf";
+    $("#f-campaign").value = p ? (p.campaign || "") : "";
+    $("#f-date").value = p ? (p.scheduledDate || "") : (presetDate || isoDate(new Date()));
+    $("#f-time").value = p ? (p.scheduledTime || "09:00") : "09:00";
+    $("#f-content").value = p ? p.content : "";
+    renderComposerAux(p ? p.mediaId : "");
+    updateComposerPreview();
+    renderComments();
+    switchView("composer");
+  }
+
+  function renderComposerAux(selectedMediaId) {
+    const camps = Array.from(new Set(state.posts.map(p => p.campaign).filter(Boolean)));
+    $("#campaign-list").innerHTML = camps.map(c => '<option value="' + esc(c) + '">').join("");
+    const curMedia = selectedMediaId !== undefined ? selectedMediaId : $("#f-media").value;
+    $("#f-media").innerHTML = '<option value="">— Kein Bild —</option>' +
+      state.media.map(m => '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>').join("");
+    $("#f-media").value = curMedia || "";
+    $("#comp-hashtag-sets").innerHTML = state.hashtagSets.map(hs =>
+      '<button type="button" class="tag-chip" data-hs="' + esc(hs.id) + '">+ ' + esc(hs.name) + '</button>'
+    ).join("");
+    $$("[data-hs]").forEach(btn => btn.addEventListener("click", () => {
+      const hs = state.hashtagSets.find(x => x.id === btn.dataset.hs);
+      if (!hs) return;
+      const ta = $("#f-content");
+      ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + hs.tags.join(" ");
+      updateComposerPreview();
+    }));
+  }
+
+  function updateComposerPreview() {
+    const txt = $("#f-content").value;
+    const chKey = $("#f-channel").value;
+    const ch = CHANNELS[chKey] || CHANNELS.business;
+    const len = txt.length;
+    $("#comp-counters").innerHTML = Object.entries(CHANNELS).map(entry => {
+      const k = entry[0], info = entry[1];
+      const over = info.max > 0 && len > info.max;
+      const label = info.max > 0 ? (len + " / " + info.max) : (len + " Z.");
+      const cls = over ? "over" : (k === chKey ? "ok" : "");
+      return '<div class="counter-chip ' + cls + '"><div style="font-weight:700">' + esc(info.name) + '</div><div>' + label + '</div></div>';
+    }).join("");
+    $("#prev-channel-pill").textContent = ch.name;
+    $("#prev-meta").textContent = ($("#f-date").value || "Ohne Datum") + " · " + ($("#f-time").value || "") + " · " + $("#f-status").value;
+    $("#prev-body").textContent = txt || "(Noch kein Text eingegeben)";
+    const m = state.media.find(x => x.id === $("#f-media").value);
+    const img = $("#prev-img");
+    if (m) { img.src = m.dataUrl; img.style.display = "block"; } else { img.style.display = "none"; }
+  }
+
+  function renderComments() {
+    const p = editingId ? state.posts.find(x => x.id === editingId) : null;
+    const box = $("#comp-comments");
+    if (!p || !(p.comments && p.comments.length)) {
+      box.innerHTML = '<div style="font-size:12.5px;color:var(--sub)">Noch keine Review-Kommentare vorhanden.</div>';
+      return;
+    }
+    box.innerHTML = p.comments.map(c => '<div class="comment"><div class="comment-meta"><strong>' + esc(c.author) + '</strong> · ' + new Date(c.createdAt).toLocaleString("de-DE") + '</div><div>' + esc(c.text) + '</div></div>').join("");
+  }
+
+  function renderPipeline() {
+    const q = ($("#pipe-search").value || "").toLowerCase();
+    const camp = $("#pipe-campaign").value;
+    const camps = Array.from(new Set(state.posts.map(p => p.campaign).filter(Boolean)));
+    const sel = $("#pipe-campaign");
+    const curVal = sel.value;
+    sel.innerHTML = '<option value="">Alle Kampagnen</option>' + camps.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("");
+    sel.value = curVal;
+
+    const filtered = state.posts.filter(p =>
+      (!q || p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q)) &&
+      (!camp || p.campaign === camp)
+    );
+
+    $("#kanban-board").innerHTML = STATUSES.map(st => {
+      const items = filtered.filter(p => p.status === st.id);
+      return '<div class="k-col" data-status="' + st.id + '"><div class="k-head"><span>' + st.label + '</span><span class="k-count">' + items.length + '</span></div>' +
+        items.map(p => {
+          const ch = CHANNELS[p.channel] || CHANNELS.business;
+          return '<div class="k-card" draggable="true" data-post-id="' + esc(p.id) + '">' +
+            '<div class="k-card-title">' + esc(p.title) + '</div>' +
+            '<div class="k-card-meta"><span class="pill" style="background:' + ch.color + '18;color:' + ch.color + '">' + esc(ch.name) + '</span><span>' + esc(p.scheduledDate || "—") + '</span></div>' +
+            (p.campaign ? '<div style="font-size:11.5px;color:var(--sub)">Kampagne: ' + esc(p.campaign) + '</div>' : '') +
+            '</div>';
+        }).join("") + '</div>';
+    }).join("");
+
+    $$(".k-card").forEach(card => {
+      card.addEventListener("click", () => openPostInComposer(card.dataset.postId));
+      card.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", card.dataset.postId));
+    });
+    $$(".k-col").forEach(col => {
+      col.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("drag-over"); });
+      col.addEventListener("dragleave", () => col.classList.remove("drag-over"));
+      col.addEventListener("drop", e => {
+        e.preventDefault(); col.classList.remove("drag-over");
+        const id = e.dataTransfer.getData("text/plain");
+        const newSt = col.dataset.status;
+        if (id && newSt) {
+          commit(s => {
+            const p = s.posts.find(x => x.id === id);
+            if (p) { p.status = newSt; p.updatedAt = Date.now(); }
+          });
+          toast("Status geändert");
+        }
+      });
+    });
+  }
+
+  function renderLibrary() {
+    const mg = $("#media-grid");
+    if (!state.media.length) {
+      mg.innerHTML = '<div style="color:var(--sub);font-size:13px">Noch keine Bilder hochgeladen. Bilder werden lokal komprimiert in IndexedDB gespeichert.</div>';
+    } else {
+      mg.innerHTML = state.media.map(m => '<div class="media-card"><img src="' + m.dataUrl + '" alt="' + esc(m.name) + '"><div class="m-info"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span><button class="btn sm danger" data-del-media="' + esc(m.id) + '">✕</button></div></div>').join("");
+      $$("[data-del-media]").forEach(b => b.addEventListener("click", () => {
+        commit(s => { s.media = s.media.filter(x => x.id !== b.dataset.delMedia); });
+      }));
+    }
+    $("#hs-list").innerHTML = state.hashtagSets.map(hs => '<div class="comment" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><strong>' + esc(hs.name) + '</strong><div style="font-size:12px;color:var(--brand)">' + esc(hs.tags.join(" ")) + '</div></div><button class="btn sm danger" data-del-hs="' + esc(hs.id) + '">✕</button></div>').join("");
+    $$("[data-del-hs]").forEach(b => b.addEventListener("click", () => {
+      commit(s => { s.hashtagSets = s.hashtagSets.filter(x => x.id !== b.dataset.delHs); });
+    }));
+  }
+
+  function handleImageUpload(files, autoSelect) {
+    Array.from(files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1200;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const cv = document.createElement("canvas");
+          cv.width = Math.round(img.width * scale);
+          cv.height = Math.round(img.height * scale);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          const dataUrl = cv.toDataURL("image/jpeg", 0.82);
+          const id = uid();
+          commit(s => s.media.push({ id: id, name: file.name, dataUrl: dataUrl, createdAt: Date.now() }));
+          if (autoSelect) {
+            renderComposerAux(id);
+            updateComposerPreview();
+          }
+          toast("Bild gespeichert: " + file.name);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderAnalytics() {
+    const total = state.posts.length;
+    const planned = state.posts.filter(p => p.status === "geplant").length;
+    const review = state.posts.filter(p => p.status === "review").length;
+    const pub = state.posts.filter(p => p.status === "veroeffentlicht").length;
+    $("#kpi-row").innerHTML = [
+      { l: "Beiträge gesamt", v: total, s: "Alle Kampagnen" },
+      { l: "Geplant", v: planned, s: "Bereit für Veröffentlichung" },
+      { l: "Im Review", v: review, s: "Wartet auf Freigabe" },
+      { l: "Veröffentlicht", v: pub, s: "Abgeschlossen" }
+    ].map(k => '<div class="kpi"><div class="label">' + k.l + '</div><div class="val">' + k.v + '</div><div class="sub">' + k.s + '</div></div>').join("");
+
+    const maxCh = Math.max(1, ...Object.keys(CHANNELS).map(k => state.posts.filter(p => p.channel === k).length));
+    $("#chart-channels").innerHTML = '<h3 style="margin-bottom:8px;font-size:13.5px;color:var(--sub)">Nach Kanal</h3>' +
+      Object.entries(CHANNELS).map(entry => {
+        const k = entry[0], info = entry[1];
+        const c = state.posts.filter(p => p.channel === k).length;
+        return '<div class="bar-row"><span>' + info.name + '</span><div class="bar-track"><div class="bar-fill" style="width:' + ((c/maxCh)*100) + '%;background:' + info.color + '"></div></div><strong style="text-align:right">' + c + '</strong></div>';
+      }).join("");
+
+    const maxSt = Math.max(1, ...STATUSES.map(st => state.posts.filter(p => p.status === st.id).length));
+    $("#chart-status").innerHTML = '<h3 style="margin-bottom:8px;font-size:13.5px;color:var(--sub)">Nach Status</h3>' +
+      STATUSES.map(st => {
+        const c = state.posts.filter(p => p.status === st.id).length;
+        return '<div class="bar-row"><span>' + st.label + '</span><div class="bar-track"><div class="bar-fill" style="width:' + ((c/maxSt)*100) + '%"></div></div><strong style="text-align:right">' + c + '</strong></div>';
+      }).join("");
+  }
+
+  function downloadBlob(content, filename, mime) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function exportCSV() {
+    const head = ["ID","Titel","Kanal","Status","Datum","Uhrzeit","Kampagne","Text"];
+    const escCsv = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const rows = state.posts.map(p => [p.id, p.title, (CHANNELS[p.channel]||{}).name||p.channel, p.status, p.scheduledDate, p.scheduledTime, p.campaign, p.content].map(escCsv).join(";"));
+    downloadBlob("\uFEFF" + [head.join(";"), ...rows].join("\r\n"), "redaktionsplan.csv", "text/csv;charset=utf-8");
+  }
+  function exportICS() {
+    const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RedaktionsPlaner//HTML-Only//DE"];
+    for (const p of state.posts) {
+      if (!p.scheduledDate) continue;
+      const dt = p.scheduledDate.replace(/-/g, "");
+      const tm = (p.scheduledTime || "09:00").replace(":", "") + "00";
+      lines.push("BEGIN:VEVENT", "UID:" + p.id + "@redaktionsplaner.local", "DTSTART:" + dt + "T" + tm, "SUMMARY:" + p.title.replace(/\r?\n/g, " "), "DESCRIPTION:" + p.content.replace(/\r?\n/g, "\\n"), "END:VEVENT");
+    }
+    lines.push("END:VCALENDAR");
+    downloadBlob(lines.join("\r\n"), "redaktionsplan.ics", "text/calendar;charset=utf-8");
+  }
+
+  let bc = null, pc = null, dc = null;
+  const senderId = uid();
+  function setCollabStatus(txt, live) {
+    $("#c-status-box").textContent = txt;
+    $("#collab-dot").style.background = live ? "#12624e" : "#999";
+  }
+  function collabBroadcast(msg) {
+    const pkt = JSON.stringify({ ...msg, senderId: senderId });
+    if (bc) try { bc.postMessage(pkt); } catch (e) {}
+    if (dc && dc.readyState === "open") try { dc.send(pkt); } catch (e) {}
+  }
+  function handleCollabMessage(raw) {
+    try {
+      const msg = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (msg.senderId === senderId) return;
+      if (msg.type === "SYNC_STATE") {
+        const n = mergeStates(msg.payload);
+        if (n > 0) toast("Live-Sync: " + n + " Änderung(en) übernommen");
+      }
+    } catch (e) {}
+  }
+  function joinBroadcastRoom() {
+    if (bc) bc.close();
+    const room = ($("#c-room").value || "REDAKTION").trim();
+    if ("BroadcastChannel" in window) {
+      bc = new BroadcastChannel("redaktionsplaner_" + room);
+      bc.onmessage = e => handleCollabMessage(e.data);
+      setCollabStatus("Verbunden mit lokalem Raum „" + room + "“ (BroadcastChannel aktiv).", true);
+      collabBroadcast({ type: "SYNC_STATE", payload: state });
+    } else {
+      setCollabStatus("BroadcastChannel in diesem Browser nicht verfügbar.", false);
+    }
+  }
+  function createPeer() {
+    if (pc) pc.close();
+    let iceServers = [];
+    try { iceServers = JSON.parse($("#c-ice").value); } catch (e) {}
+    pc = new RTCPeerConnection({ iceServers: iceServers });
+    pc.ondatachannel = e => setupDC(e.channel);
+    return pc;
+  }
+  function setupDC(channel) {
+    dc = channel;
+    dc.onopen = () => { setCollabStatus("WebRTC DataChannel verbunden! Live-P2P aktiv.", true); collabBroadcast({ type: "SYNC_STATE", payload: state }); };
+    dc.onmessage = e => handleCollabMessage(e.data);
+    dc.onclose = () => setCollabStatus("WebRTC-Verbindung getrennt.", false);
+  }
+  function waitIce(peer) {
+    return new Promise(res => {
+      if (peer.iceGatheringState === "complete") return res();
+      const check = () => { if (peer.iceGatheringState === "complete") { peer.removeEventListener("icegatheringstatechange", check); res(); } };
+      peer.addEventListener("icegatheringstatechange", check);
+      setTimeout(res, 2500);
+    });
+  }
+
+  async function encodeSnapshot(obj) {
+    const slim = { schemaVersion: 1, posts: obj.posts, hashtagSets: obj.hashtagSets, media: [] };
+    const bytes = new TextEncoder().encode(JSON.stringify(slim));
+    if ("CompressionStream" in window) {
+      const cs = new CompressionStream("gzip");
+      const w = cs.writable.getWriter(); w.write(bytes); w.close();
+      const buf = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+      let bin = ""; for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+      return "gz:" + btoa(bin);
+    }
+    let bin = ""; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return "b64:" + btoa(bin);
+  }
+  async function decodeSnapshot(str) {
+    const isGz = str.startsWith("gz:");
+    const b64 = str.replace(/^(gz|b64):/, "");
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (isGz && "DecompressionStream" in window) {
+      const ds = new DecompressionStream("gzip");
+      const w = ds.writable.getWriter(); w.write(bytes); w.close();
+      const text = await new Response(ds.readable).text();
+      return JSON.parse(text);
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  $("#cal-prev").onclick = () => { if ($("#cal-mode").value === "month") calCursor.setMonth(calCursor.getMonth() - 1); else calCursor.setDate(calCursor.getDate() - 7); renderCalendar(); };
+  $("#cal-next").onclick = () => { if ($("#cal-mode").value === "month") calCursor.setMonth(calCursor.getMonth() + 1); else calCursor.setDate(calCursor.getDate() + 7); renderCalendar(); };
+  $("#cal-today").onclick = () => { calCursor = new Date(); renderCalendar(); };
+  $("#cal-mode").onchange = renderCalendar;
+  $("#cal-filter-channel").onchange = renderCalendar;
+
+  $("#btn-new-post").onclick = () => openPostInComposer(null);
+  $("#comp-reset").onclick = () => openPostInComposer(null);
+  ["#f-content","#f-channel","#f-status","#f-date","#f-time","#f-media"].forEach(s => $(s).addEventListener("input", updateComposerPreview));
+  $("#comp-upload").onchange = e => { if (e.target.files.length) handleImageUpload(e.target.files, true); };
+  $("#lib-upload").onchange = e => { if (e.target.files.length) handleImageUpload(e.target.files, false); };
+
+  $("#comp-save").onclick = () => {
+    const title = $("#f-title").value.trim() || "Unbenannter Beitrag";
+    const data = {
+      title: title, channel: $("#f-channel").value, status: $("#f-status").value,
+      campaign: $("#f-campaign").value.trim(), scheduledDate: $("#f-date").value,
+      scheduledTime: $("#f-time").value, content: $("#f-content").value,
+      mediaId: $("#f-media").value, updatedAt: Date.now()
+    };
+    commit(s => {
+      if (editingId) {
+        const idx = s.posts.findIndex(x => x.id === editingId);
+        if (idx >= 0) s.posts[idx] = { ...s.posts[idx], ...data };
+      } else {
+        editingId = uid();
+        s.posts.push({ id: editingId, comments: [], ...data });
+      }
+    });
+    $("#comp-delete").style.display = "";
+    toast("Beitrag gespeichert");
+  };
+  $("#comp-delete").onclick = () => {
+    if (!editingId) return;
+    const delId = editingId;
+    commit(s => { s.posts = s.posts.filter(x => x.id !== delId); });
+    openPostInComposer(null);
+    toast("Beitrag gelöscht");
+  };
+  $("#btn-add-comment").onclick = () => {
+    const txt = $("#comment-input").value.trim();
+    if (!txt) return;
+    if (!editingId) $("#comp-save").click();
+    const author = $("#c-name").value.trim() || "Team";
+    commit(s => {
+      const p = s.posts.find(x => x.id === editingId);
+      if (p) {
+        p.comments = p.comments || [];
+        p.comments.push({ id: uid(), author: author, text: txt, createdAt: Date.now() });
+        p.updatedAt = Date.now();
+      }
+    });
+    $("#comment-input").value = "";
+    renderComments();
+  };
+
+  $("#pipe-search").oninput = renderPipeline;
+  $("#pipe-campaign").onchange = renderPipeline;
+
+  $("#btn-add-hs").onclick = () => {
+    const name = $("#hs-name").value.trim();
+    const tags = $("#hs-tags").value.trim().split(/\s+/).filter(Boolean).map(t => t.startsWith("#") ? t : "#" + t);
+    if (!name || !tags.length) return toast("Bitte Name und mindestens einen Hashtag eingeben");
+    commit(s => s.hashtagSets.push({ id: uid(), name: name, tags: tags }));
+    $("#hs-name").value = ""; $("#hs-tags").value = "";
+    toast("Hashtag-Set gespeichert");
+  };
+
+  $("#exp-json").onclick = () => downloadBlob(JSON.stringify(state, null, 2), "redaktionsplan-backup.json", "application/json");
+  $("#exp-csv").onclick = exportCSV;
+  $("#exp-ics").onclick = exportICS;
+  $("#imp-json").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const n = mergeStates(JSON.parse(r.result));
+        toast("Import abgeschlossen (" + n + " neue/aktualisierte Einträge)");
+      } catch (err) { toast("Ungültige JSON-Datei"); }
+    };
+    r.readAsText(f);
+  };
+  $("#btn-reset-demo").onclick = () => {
+    commit(() => { state = makeDemoState(); });
+    toast("Beispieldaten wiederhergestellt");
+  };
+
+  $("#btn-undo").onclick = () => { if (!undoStack.length) return; redoStack.push(snapshotClone(state)); state = undoStack.pop(); saveState(state); renderAll(); toast("Rückgängig"); };
+  $("#btn-redo").onclick = () => { if (!redoStack.length) return; undoStack.push(snapshotClone(state)); state = redoStack.pop(); saveState(state); renderAll(); toast("Wiederholt"); };
+
+  $("#btn-collab").onclick = () => $("#dlg-collab").showModal();
+  $("#c-join").onclick = joinBroadcastRoom;
+  $("#rtc-offer").onclick = async () => {
+    const peer = createPeer();
+    setupDC(peer.createDataChannel("redaktion"));
+    await peer.setLocalDescription(await peer.createOffer());
+    await waitIce(peer);
+    $("#rtc-sdp").value = JSON.stringify(peer.localDescription);
+    toast("Offer erzeugt — an Gast senden");
+  };
+  $("#rtc-answer").onclick = async () => {
+    try {
+      const offer = JSON.parse($("#rtc-sdp").value);
+      const peer = createPeer();
+      await peer.setRemoteDescription(offer);
+      await peer.setLocalDescription(await peer.createAnswer());
+      await waitIce(peer);
+      $("#rtc-sdp").value = JSON.stringify(peer.localDescription);
+      toast("Answer erzeugt — zurück an Host senden");
+    } catch (e) { toast("Ungültiges Offer-SDP"); }
+  };
+  $("#rtc-accept").onclick = async () => {
+    try {
+      if (!pc) return toast("Zuerst Offer erstellen");
+      await pc.setRemoteDescription(JSON.parse($("#rtc-sdp").value));
+      toast("Answer übernommen — Verbindung wird aufgebaut");
+    } catch (e) { toast("Ungültiges Answer-SDP"); }
+  };
+  $("#btn-share-url").onclick = async () => {
+    const enc = await encodeSnapshot(state);
+    const url = location.href.split("#")[0] + "#snap=" + encodeURIComponent(enc);
+    $("#share-url-out").value = url;
+    try { await navigator.clipboard.writeText(url); toast("Link in Zwischenablage kopiert"); } catch (e) { toast("Link erzeugt"); }
+  };
+
+  function renderAll() {
+    renderCalendar();
+    renderComposerAux();
+    updateComposerPreview();
+    renderComments();
+    renderPipeline();
+    renderLibrary();
+    renderAnalytics();
+  }
+
+  (async function init() {
+    const loaded = await loadState();
+    if (loaded && Array.isArray(loaded.posts)) state = loaded;
+    if (location.hash.startsWith("#snap=")) {
+      try {
+        const snap = await decodeSnapshot(decodeURIComponent(location.hash.slice(6)));
+        const n = mergeStates(snap);
+        toast("URL-Snapshot geladen (" + n + " Einträge)");
+      } catch (e) {}
+    }
+    renderAll();
+    joinBroadcastRoom();
+  })();
+
+  /* ===== Progressive WebMCP Adapter (W3C toolManager + Chrome modelContext) ===== */
+  (function registerWebMcpTools() {
+    const tools = [
+      {
+        name: "list_posts",
+        title: "Beiträge auflisten",
+        description: "Listet geplante und entworfene Social-Media-Beiträge (optional nach Kanal oder Status gefiltert).",
+        inputSchema: { type: "object", properties: { channel: { type: "string" }, status: { type: "string" } } },
+        annotations: { readOnlyHint: true, consequentialHint: false },
+        execute: async (args = {}) => {
+          const list = (state.posts || []).filter(p => (!args.channel || p.channel === args.channel) && (!args.status || p.status === args.status));
+          return { count: list.length, posts: list.map(p => ({ id: p.id, title: p.title, channel: p.channel, status: p.status, scheduledDate: p.scheduledDate, scheduledTime: p.scheduledTime })) };
+        }
+      },
+      {
+        name: "get_calendar_summary",
+        title: "Redaktionskalender-Übersicht",
+        description: "Liefert Kennzahlen zu geplanten Beiträgen nach Status und Kanal.",
+        inputSchema: { type: "object", properties: {} },
+        annotations: { readOnlyHint: true, consequentialHint: false },
+        execute: async () => {
+          const byStatus = {}, byChannel = {};
+          for (const p of (state.posts || [])) {
+            byStatus[p.status || "entwurf"] = (byStatus[p.status || "entwurf"] || 0) + 1;
+            byChannel[p.channel || "allgemein"] = (byChannel[p.channel || "allgemein"] || 0) + 1;
+          }
+          return { totalPosts: (state.posts || []).length, byStatus, byChannel };
+        }
+      },
+      {
+        name: "create_draft_post",
+        title: "Entwurfs-Beitrag anlegen",
+        description: "Erstellt einen neuen lokalen Social-Media-Entwurf im RedaktionsPlaner.",
+        inputSchema: { type: "object", required: ["title", "content"], properties: { title: { type: "string" }, content: { type: "string" }, channel: { type: "string" }, scheduledDate: { type: "string" } } },
+        annotations: { readOnlyHint: false, consequentialHint: true },
+        execute: async (args = {}) => {
+          const id = "p_mcp_" + Date.now();
+          const post = { id, title: String(args.title || "Neuer Entwurf").slice(0, 180), content: String(args.content || "").slice(0, 5000), channel: String(args.channel || "business"), status: "entwurf", scheduledDate: String(args.scheduledDate || new Date().toISOString().slice(0, 10)), scheduledTime: "09:00", campaign: "WebMCP", tags: [], mediaIds: [], comments: [], updatedAt: Date.now() };
+          state.posts = Array.isArray(state.posts) ? [post, ...state.posts] : [post];
+          if (typeof commit === "function") commit("WebMCP-Entwurf erstellt");
+          else if (typeof saveState === "function") saveState();
+          if (typeof renderAll === "function") renderAll();
+          return { created: true, post: { id: post.id, title: post.title, channel: post.channel, status: post.status } };
+        }
+      }
+    ];
+    try {
+      Object.defineProperty(window, "__WEBMCP_TOOLS__", {
+        value: Object.freeze(tools.map(t => Object.freeze({
+          app: "social-media-planner",
+          name: t.name,
+          title: t.title,
+          description: t.description,
+          inputSchema: t.inputSchema,
+          annotations: t.annotations
+        }))),
+        writable: false,
+        configurable: true
+      });
+    } catch (_) {}
+    for (const t of tools) {
+      try {
+        if (typeof window !== "undefined" && window.toolManager && typeof window.toolManager.registerTool === "function") {
+          window.toolManager.registerTool({
+            name: t.name,
+            naturalLanguageProperties: {
+              title: t.title,
+              description: t.description,
+              inputSchema: t.inputSchema,
+              annotations: t.annotations
+            },
+            execute: t.execute
+          });
+        }
+      } catch (_) {}
+      try {
+        if (typeof document !== "undefined" && document.modelContext && typeof document.modelContext.registerTool === "function") {
+          document.modelContext.registerTool({
+            name: t.name,
+            description: t.description,
+            inputSchema: t.inputSchema,
+            annotations: t.annotations,
+            execute: t.execute
+          });
+        }
+      } catch (_) {}
+    }
+  })();
+
+})();
+</script>
+</body>
+</html>
