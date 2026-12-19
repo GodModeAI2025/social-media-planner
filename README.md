@@ -1,29 +1,21 @@
-# RedaktionsPlaner — Social-Media- & Content-Verwalter
+# RedaktionsPlaner
 
-**RedaktionsPlaner** ist eine eigenständige, zu 100 % im Browser lauffähige HTML-Only-Anwendung zur Planung, Erstellung, Freigabe und Auswertung von Social-Media- und Redaktionsbeiträgen. Kein Server, kein Account, kein Tracking, keine externen Bibliotheken.
+Über „Weitere Kanalfassungen“ entstehen eigenständige Entwürfe. Änderungen an Text oder Bild heben eine Freigabe auf. Die Auswertung zählt lokale Zustände je Kampagne. Es findet keine automatische Veröffentlichung statt.
 
-## Abgedeckte Business-Anwendungskategorien (Top 100)
-- Social-Media-Management & Publishing-Planung
-- Redaktionskalender & Content-Marketing-Steuerung
-- Team-Freigabe-Workflows (Review & Kommentare)
-- Mediathek- & Hashtag-Verwaltung
+## Bedienung
 
-## Hauptfunktionen
-- **Redaktionskalender:** Interaktive Monats- und Wochenansicht mit Klick-Planung, Kanal-Farbcodierung, Status-Badges und Drag-and-Drop-Verschiebung auf andere Tage.
-- **Post-Composer mit Live-Vorschau:** Parallele Zeichenzähler und realitätsnahe Vorschau für vier Kanalprofile:
-  - *Business-Feed* (3.000 Zeichen)
-  - *Microblog* (280 Zeichen)
-  - *Visual-Feed* (2.200 Zeichen)
-  - *Newsletter / Blog* (unbegrenzt)
-- **Kampagnen-Pipeline (Kanban):** Beiträge per Drag-and-Drop durch die Phasen *Idee → Entwurf → Review → Geplant → Veröffentlicht* bewegen.
-- **Mediathek & Hashtag-Sets:** Lokaler Bild-Upload (als DataURL/Blob in IndexedDB gespeichert) und wiederverwendbare Hashtag-Pakete mit 1-Klick-Einfügung.
-- **Analytics & Export:** Kanalverteilung, Status-Übersicht, Export als **JSON** (vollständiges Backup/Merge), **CSV** (Tabellenkalkulation) und **ICS** (Kalender-Import).
-- **4-Schichten P2P-Team-Review:** Live-Sync über `BroadcastChannel` (sofort zwischen Browser-Tabs), natives WebRTC-DataChannel (SDP Copy/Paste + konfigurierbare STUN/TURN-Server), komprimierte URL-Hash-Snapshots und verlustfreier JSON-Merge inkl. Review-Kommentaren.
+Kalender und Pipeline öffnen denselben Beitrag. Wähle eine Fassung, prüfe Titel, Kanal, Text und Medienreferenz und gib erst danach frei. Der Verlauf zeigt Einzelstände. Exportiere den Bestand vor einem Zurücksetzen als JSON. Die Bedienung mit Tastatur und kleinen Bildschirmen wird durch angepasste Beschriftungen und Rückmeldungen unterstützt.
 
-## In einer Minute ausprobieren
-1. `index.html` direkt per Doppelklick im Browser öffnen (oder statisch über GitHub Pages ausliefern).
-2. Beispieldaten sind sofort geladen — wechsle zwischen *Kalender*, *Composer*, *Pipeline*, *Mediathek* und *Analytics*.
-3. Für Team-Review: Klicke oben rechts auf **Kollaboration**, öffne die Seite in einem zweiten Tab und teste den sofortigen Live-Sync über `BroadcastChannel` oder verbinde zwei Geräte via WebRTC.
+## Lokal öffnen
 
-## Datenschutz & Lizenz
-Alle Daten verbleiben lokal in der Browser-Datenbank (`IndexedDB` mit `localStorage`-Fallback). Keine Netzwerkaufrufe außer optionaler, explizit konfigurierter WebRTC-ICE-Verbindung. Veröffentlicht unter der **MIT-Lizenz** (siehe `LICENSE`).
+Die Datei `index.html` herunterladen und direkt in einem aktuellen Browser öffnen. Für den Start wird kein Server benötigt. Die Browserdaten hängen vom Profil und vom Speicherort ab. Dateistart und Website können getrennte Bestände haben. Vor einem Browserwechsel wichtige Daten separat sichern.
+
+## Zusammenarbeit
+
+Lokale Tabs und WebRTC sind getrennte Übertragungswege. Für WebRTC werden Verbindungsdaten manuell mit der Gegenstelle ausgetauscht. Je nach Netz sind ICE-Dienste erforderlich. Inhalte von Freigabelinks und Verbindungsdaten nur an die vorgesehenen Personen weitergeben. Das gemeinsame Website-Hosting bietet keine Isolation nach Unterverzeichnis.
+
+WebMCP wird abhängig von der Browserunterstützung registriert. Die Offline-Funktionen arbeiten auch ohne diese Schnittstelle.
+
+## Prüfung und Lizenz
+
+Siehe [lokale Tests](docs/TESTS.md) und [Lizenz](LICENSE).
