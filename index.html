@@ -265,7 +265,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         <div class="toolbar" style="margin-bottom:10px">
           <h2 id="comp-heading" style="margin:0">Beitrag verfassen</h2>
           <div class="toolbar-group">
-            <button class="btn sm" id="comp-reset">Neu</button>
+            <button class="btn sm" id="comp-reset">Neuer Entwurf</button>
             <button class="btn sm danger" id="comp-delete" style="display:none">Löschen</button>
             <button class="btn sm primary" id="comp-save">Speichern</button>
           </div>
@@ -317,7 +317,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
             <label class="field">Medium aus Mediathek verknüpfen
               <select id="f-media"><option value="">— Kein Bild —</option></select>
             </label>
-            <button type="button" class="btn" data-file="comp-upload">Bild hochladen</button><input type="file" id="comp-upload" accept="image/*" hidden>
+            <button type="button" class="btn" data-file="comp-upload">Lokales Bild auswählen</button><input type="file" id="comp-upload" accept="image/*" hidden>
           </div>
         </div>
       </div>
@@ -876,7 +876,11 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     });
   }
 
+  const composerFields=["title","content","channel","campaign","status","date","time","media"];
+  const composerContent=()=>JSON.stringify(composerFields.map(k=>$("#f-"+k).value));
+  let savedComposer=composerContent();
   function openPostInComposer(id, presetDate) {
+    if(composerContent()!==savedComposer&&!confirm("Ungespeicherte Änderungen am Beitrag verwerfen?"))return;
     editingId = id;
     const p = id ? state.posts.find(x => x.id === id) : null;
     $("#comp-heading").textContent = p ? "Beitrag bearbeiten" : "Neuen Beitrag verfassen";
@@ -892,6 +896,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     updateComposerPreview();
     renderComments();
     switchView("composer");
+    savedComposer=composerContent();
   }
 
   function renderComposerAux(selectedMediaId) {
@@ -1004,14 +1009,18 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     if (!state.media.length) {
       mg.innerHTML = '<div style="color:var(--sub);font-size:13px">Noch keine Bilder hochgeladen. Bilder werden lokal komprimiert in IndexedDB gespeichert.</div>';
     } else {
-      mg.innerHTML = state.media.map(m => '<div class="media-card"><img src="' + esc(m.dataUrl) + '" alt="' + esc(m.name) + '"><div class="m-info"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span><button class="btn sm danger" data-del-media="' + esc(m.id) + '">✕</button></div></div>').join("");
+      mg.innerHTML = state.media.map(m => '<div class="media-card"><img src="' + esc(m.dataUrl) + '" alt="' + esc(m.name) + '"><div class="m-info"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span><button class="btn sm danger" data-del-media="' + esc(m.id) + '" aria-label="Bild löschen · '+esc(m.name)+'">Bild löschen</button></div></div>').join("");
       $$("[data-del-media]").forEach(b => b.addEventListener("click", () => {
         if(state.posts.some(p=>p.mediaId===b.dataset.delMedia))return toast("Bild wird noch verwendet");
+        const image=state.media.find(x=>x.id===b.dataset.delMedia);
+        if(!image||!confirm("Bild „"+image.name+"“ aus der Mediathek löschen?"))return;
         commit(s => { s.media = s.media.filter(x => x.id !== b.dataset.delMedia); });
       }));
     }
-    $("#hs-list").innerHTML = state.hashtagSets.map(hs => '<div class="comment" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><strong>' + esc(hs.name) + '</strong><div style="font-size:12px;color:var(--brand)">' + esc(hs.tags.join(" ")) + '</div></div><button class="btn sm danger" aria-label="Hashtag-Gruppe löschen" data-del-hs="' + esc(hs.id) + '">✕</button></div>').join("");
+    $("#hs-list").innerHTML = state.hashtagSets.map(hs => '<div class="comment" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><strong>' + esc(hs.name) + '</strong><div style="font-size:12px;color:var(--brand)">' + esc(hs.tags.join(" ")) + '</div></div><button class="btn sm danger" aria-label="Hashtag-Gruppe löschen · '+esc(hs.name)+'" title="Gruppe entfernen" data-del-hs="' + esc(hs.id) + '">✕</button></div>').join("");
     $$("[data-del-hs]").forEach(b => b.addEventListener("click", () => {
+      const group=state.hashtagSets.find(x=>x.id===b.dataset.delHs);
+      if(!group||!confirm("Hashtag-Gruppe „"+group.name+"“ löschen?"))return;
       commit(s => { s.hashtagSets = s.hashtagSets.filter(x => x.id !== b.dataset.delHs); });
     }));
   }
@@ -1019,8 +1028,10 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   function handleImageUpload(files, autoSelect) {
     Array.from(files).forEach(file => {
       const reader = new FileReader();
+      reader.onerror=()=>toast("Datei konnte nicht gelesen werden");
       reader.onload = () => {
         const img = new Image();
+        img.onerror=()=>toast("Bildformat konnte nicht gelesen werden.");
         img.onload = () => {
           const maxW = 1200;
           const scale = img.width > maxW ? maxW / img.width : 1;
@@ -1089,6 +1100,19 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     const rows = state.posts.map(p => [p.id, p.title, (CHANNELS[p.channel]||{}).name||p.channel, p.status, p.scheduledDate, p.scheduledTime, p.campaign, p.content].map(escCsv).join(";"));
     downloadBlob("\uFEFF" + [head.join(";"), ...rows].join("\r\n"), "redaktionsplan.csv", "text/csv;charset=utf-8");
   }
+    function serializeIcs(lines){
+      const encoder=new TextEncoder(),physical=[];
+      for(const line of lines){
+        let part="",bytes=0;
+        for(const char of line){
+          const size=encoder.encode(char).length;
+          if(bytes+size>75){physical.push(part);part=" ";bytes=1}
+          part+=char;bytes+=size
+        }
+        physical.push(part)
+      }
+      return physical.join("\r\n")+"\r\n"
+    }
   function exportICS() {
     const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RedaktionsPlaner//HTML-Only//DE"];
     const encode=x=>String(x??"").replace(/\\/g,"\\\\").replace(/\r\n?|\n/g,"\\n").replace(/([,;])/g,"\\$1");
@@ -1100,7 +1124,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       lines.push("BEGIN:VEVENT","UID:"+encode(p.id)+"@redaktionsplaner.local","DTSTAMP:"+stamp,"DTSTART:"+dt+"T"+tm,"SUMMARY:"+encode(p.title),"DESCRIPTION:"+encode(p.content),"END:VEVENT");
     }
     lines.push("END:VCALENDAR");
-    downloadBlob(lines.join("\r\n"), "redaktionsplan.ics", "text/calendar;charset=utf-8");
+    downloadBlob(serializeIcs(lines), "redaktionsplan.ics", "text/calendar;charset=utf-8");
   }
 
   let bc = null, pc = null, dc = null;
@@ -1243,7 +1267,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       }
     });
     const current=state.posts.find(x=>x.id===editingId);
-    $("#f-status").value=current.status;
+    $("#f-status").value=current.status;savedComposer=composerContent();
     $("#comp-delete").style.display = "";
     toast(current.status!==data.status?"Fassung gespeichert · erneute Prüfung erforderlich":"Beitrag gespeichert");
   };
@@ -1259,7 +1283,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     const delId = editingId;
     if(!confirm("Beitrag „"+state.posts.find(x=>x.id===delId)?.title+"“ löschen?"))return;
     commit(s => { s.posts = s.posts.filter(x => x.id !== delId); });
-    openPostInComposer(null);
+    savedComposer=composerContent();openPostInComposer(null);
     toast("Beitrag gelöscht");
   };
   $("#btn-add-comment").onclick = () => {
