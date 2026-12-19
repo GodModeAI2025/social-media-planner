@@ -16,3 +16,9 @@
 | F-07 | Multi-Tab-Kollaboration | Zwei Tabs mit gleichem Raum-Code öffnen; Kommentar oder neuer Post in Tab A erscheint sofort in Tab B. |
 | F-08 | URL-Hash-Snapshot | Link kopieren und in neuem Tab öffnen; Daten werden sauber eingelesen. |
 | F-09 | Druckvorschau (`Cmd/Ctrl+P`) | Navigation/Buttons ausgeblendet, Redaktionsplan sauber druckbar. |
+
+## Kanalvarianten und Freigabe
+
+Über „Weitere Kanalfassungen“ entstehen eigenständige Entwürfe. Änderungen an Text oder Bild heben eine Freigabe auf. Die Auswertung zählt lokale Zustände je Kampagne. Es findet keine automatische Veröffentlichung statt.
+
+Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tests/verify.cjs im Projektordner ausführen. Die Prüfung verwendet eine temporäre Kopie mit lokalem Testzugriff, getrennte Browserkontexte und synthetische Daten. Die WebMCP-Profile werden durch Testdoubles bereitgestellt. Der Chromium-Test koppelt zwei isolierte Browserkontexte per WebRTC ohne externe ICE-Server. Die Prüfung ersetzt keine Abnahme auf physischen Geräten.
