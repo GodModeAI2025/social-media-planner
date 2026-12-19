@@ -202,7 +202,13 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
  #view-composer .toolbar-group{flex-wrap:wrap}
  .cal-add{opacity:1}
 }
-</style>
+
+    button:disabled{cursor:not-allowed}
+    dialog [role=status].dialog-notice{display:block;position:sticky;top:0;z-index:5;overflow-wrap:anywhere;padding:10px 14px;background:#302651;color:#fff}
+    summary{cursor:pointer;min-height:44px;padding-block:10px}
+    @media(pointer:coarse),(max-width:620px){button:not([data-fid]){min-height:44px}}
+.k-card-meta .pill{color:var(--ink)!important;background:var(--pale)!important}
+  </style>
 </head>
 <body>
 <header class="topbar">
@@ -237,11 +243,11 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         <button class="btn" id="cal-today">Heute</button>
       </div>
       <div class="toolbar-group">
-        <select id="cal-mode">
+        <select id="cal-mode" aria-label="Kalenderzeitraum">
           <option value="month">Monatsansicht</option>
           <option value="week">Wochenansicht</option>
         </select>
-        <select id="cal-filter-channel">
+        <select id="cal-filter-channel" aria-label="Nach Kanal filtern">
           <option value="">Alle Kanäle</option>
           <option value="business">Business-Feed (3.000 Z.)</option>
           <option value="microblog">Microblog (280 Z.)</option>
@@ -311,7 +317,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
             <label class="field">Medium aus Mediathek verknüpfen
               <select id="f-media"><option value="">— Kein Bild —</option></select>
             </label>
-            <label class="btn">Bild hochladen<input type="file" id="comp-upload" accept="image/*" hidden></label>
+            <button type="button" class="btn" data-file="comp-upload">Bild hochladen</button><input type="file" id="comp-upload" accept="image/*" hidden>
           </div>
         </div>
       </div>
@@ -352,7 +358,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     <div class="toolbar">
       <div class="toolbar-group">
         <input type="search" id="pipe-search" placeholder="Beiträge durchsuchen …" style="min-width:240px">
-        <select id="pipe-campaign"><option value="">Alle Kampagnen</option></select>
+        <select id="pipe-campaign" aria-label="Nach Kampagne filtern"><option value="">Alle Kampagnen</option></select>
       </div>
       <div style="font-size:12.5px;color:var(--sub)">Ziehe Karten per Drag-and-Drop in die nächste Redaktionsphase.</div>
     </div>
@@ -364,7 +370,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       <div class="card">
         <div class="toolbar">
           <h2 style="margin:0">Lokale Mediathek (IndexedDB)</h2>
-          <label class="btn primary">+ Bild hinzufügen<input type="file" id="lib-upload" accept="image/*" multiple hidden></label>
+          <button type="button" class="btn primary" data-file="lib-upload">+ Bild hinzufügen</button><input type="file" id="lib-upload" accept="image/*" multiple hidden>
         </div>
         <div class="media-grid" id="media-grid"></div>
       </div>
@@ -397,7 +403,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
           <button class="btn" id="exp-ics">Kalender (.ics) exportieren</button>
           <button class="btn" onclick="window.print()">Drucken / PDF</button>
         </div>
-        <label class="btn">JSON importieren &amp; mergen<input type="file" id="imp-json" accept=".json,application/json" hidden></label>
+        <button type="button" class="btn" data-file="imp-json">JSON importieren und zusammenführen</button><input type="file" id="imp-json" accept=".json,application/json" hidden>
         <button class="btn danger" id="btn-reset-demo" style="margin-left:8px">Beispieldaten zurücksetzen</button>
       </div>
     </div>
@@ -407,7 +413,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
 <dialog id="dlg-collab">
   <div class="dlg-head">
     <h3>P2P Team-Review &amp; Kollaboration (4-Schichten-Modell)</h3>
-    <button class="btn sm" onclick="document.getElementById('dlg-collab').close()">✕</button>
+    <button class="btn sm" onclick="document.getElementById('dlg-collab').close()" aria-label="Schließen">✕</button>
   </div>
   <div class="dlg-body">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -416,7 +422,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       </label>
       <label class="field">Raum-Code (BroadcastChannel)
         <div style="display:flex;gap:6px">
-          <input type="text" id="c-room" value="REDAKTION-2026" style="flex:1">
+          <input type="text" id="c-room" aria-label="Name des lokalen Raums" value="REDAKTION-2026" style="flex:1">
           <button class="btn primary" id="c-join">Verbinden</button>
         </div>
       </label>
@@ -426,12 +432,12 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     <div style="border-top:1px solid var(--edge);padding-top:12px">
       <strong style="font-size:13.5px">Schicht 2: WebRTC DataChannel (Geräteübergreifend ohne Server)</strong>
       <label class="field" style="margin-top:8px">ICE-Server (STUN/TURN JSON, optional)
-        <input type="text" id="c-ice" class="mono" value='[{"urls":"stun:stun.l.google.com:19302"}]'>
+        <input type="text" id="c-ice" aria-label="STUN-Server für die Direktverbindung" class="mono" value='[{"urls":"stun:stun.l.google.com:19302"}]'>
       </label>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-        <button class="btn" id="rtc-offer">1. Offer erstellen (Host)</button>
+        <button class="btn" id="rtc-offer">1. Angebot erstellen (Host)</button>
         <button class="btn" id="rtc-answer">2. Offer einfügen &amp; Answer erzeugen (Gast)</button>
-        <button class="btn" id="rtc-accept">3. Answer übernehmen (Host)</button>
+        <button class="btn" id="rtc-accept">3. Antwort übernehmen (Host)</button>
       </div>
       <textarea id="rtc-sdp" rows="4" class="mono" style="width:100%;margin-top:8px" placeholder="SDP-Block hier kopieren oder einfügen …"></textarea>
     </div>
@@ -441,7 +447,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       <div style="display:flex;gap:8px;margin-top:8px">
         <button class="btn" id="btn-share-url">Komprimierten Teilen-Link erzeugen &amp; kopieren</button>
       </div>
-      <input type="text" id="share-url-out" readonly class="mono" style="width:100%;margin-top:6px" placeholder="Link erscheint hier …">
+      <input type="text" id="share-url-out" aria-label="Freigabelink" readonly class="mono" style="width:100%;margin-top:6px" placeholder="Link erscheint hier …">
     </div>
   </div>
   <div class="dlg-foot">
@@ -477,6 +483,15 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   const isoDate = d => d.toISOString().slice(0, 10);
 
   function toast(msg) {
+      const dialog=document.querySelector("dialog[open]");
+      if(dialog){
+        let box=dialog.querySelector(".dialog-notice");
+        if(!box){
+          box=document.createElement("div");box.className="dialog-notice";box.setAttribute("role","status");dialog.prepend(box)
+        }
+        box.textContent=msg;clearTimeout(box._timer);box._timer=setTimeout(()=>box.remove(),4500)
+      }
+
     const el = $("#toast");
     el.textContent = msg;
     el.classList.add("show");
@@ -700,6 +715,12 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
 
   function snapshotClone(s) { return JSON.parse(JSON.stringify(s)); }
   const version=p=>JSON.stringify([p.title,p.channel,p.content,p.mediaId]);
+  function edition(p){
+    return {id:uid(),at:p.updatedAt||Date.now(),revision:p.revision||0,status:p.status,
+      date:p.scheduledDate,time:p.scheduledTime,title:p.title,channel:p.channel,campaign:p.campaign,
+      content:p.content,mediaId:p.mediaId,versionId:p.versionId,approval:p.approval?{...p.approval}:null}
+  }
+  const historyOf=p=>Array.isArray(p?.history)?p.history.filter(h=>h&&typeof h==="object"):[];
   function commit(mutator, broadcast) {
     if (broadcast === undefined) broadcast = true;
     undoStack.push(snapshotClone(state));
@@ -711,16 +732,21 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       const prev=before.posts.find(x=>x.id===p.id);
       const changed=!prev||version(p)!==version(prev);
       if(changed){
-        p.revision=(prev?.revision||0)+1;
+        p.revision=(prev?.revision||0)+1;p.versionId=uid();
         delete p.approval;
         if(prev?.approval||prev&&["approved","geplant","veroeffentlicht"].includes(prev.status)||p.status==="approved")p.status="review";
       }
-      if(p.status==="approved"&&!changed&&!p.approval)p.approval={revision:p.revision||0,at:Date.now()};
+      if(p.status==="approved"&&!changed&&!p.approval){
+        p.versionId??=uid();
+        p.approval={revision:p.revision||0,versionId:p.versionId,at:Date.now()}
+      }
       if(p.status==="review"||p.status==="entwurf")delete p.approval;
       if(["geplant","veroeffentlicht"].includes(p.status)&&(!p.scheduledDate||!p.scheduledTime||!p.approval&&prev?.status!==p.status)){p.status="review";toast("Vor der Planung Termin setzen und Fassung freigeben")}
-      if(changed||p.status!==prev?.status||prev?.scheduledDate!==p.scheduledDate||prev?.scheduledTime!==p.scheduledTime){
-        (p.history??=[]).push({at:Date.now(),revision:p.revision||0,status:p.status,date:p.scheduledDate,time:p.scheduledTime,content:p.content,mediaId:p.mediaId});
-        p.updatedAt=Date.now()
+      if(changed||p.campaign!==prev?.campaign||p.status!==prev?.status||prev?.scheduledDate!==p.scheduledDate||prev?.scheduledTime!==p.scheduledTime){
+        p.history=historyOf(prev);
+        if(prev&&!p.history.at(-1)?.id)p.history.push(edition(prev));
+        p.updatedAt=Math.max(Date.now(),(prev?.updatedAt||0)+1);
+        p.history.push(edition(p))
       }
     }
     saveState(state);
@@ -743,13 +769,20 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     for (const p of incoming.posts) {
       if(!p||typeof p.id!=="string"||typeof p.content!=="string"||p.comments&&!Array.isArray(p.comments)||p.scheduledDate&&!/^\d{4}-\d\d-\d\d$/.test(p.scheduledDate)||p.scheduledTime&&!/^\d\d:\d\d$/.test(p.scheduledTime))continue;
       const cur = map.get(p.id);
-      if (!cur || (p.updatedAt || 0) > (cur.updatedAt || 0) || (p.updatedAt===cur.updatedAt&&version(p)>version(cur))) {
-        const mergedComments = mergeById(cur ? cur.comments : [], p.comments || []);
-        map.set(p.id, { ...p, comments: mergedComments });
-        changed++;
-      } else if (cur && Array.isArray(p.comments)) {
-        const mc = mergeById(cur.comments || [], p.comments);
-        if (mc.length !== (cur.comments || []).length) { cur.comments = mc; changed++; }
+      const a=historyOf(cur),b=historyOf(p);
+      const key=h=>h.id||JSON.stringify(h);
+      const history=[...new Map([...a,...b].map(h=>[key(h),h])).values()].sort((x,y)=>x.at-y.at||String(key(x)).localeCompare(String(key(y))));
+      const wins=!cur||p.updatedAt>cur.updatedAt||p.updatedAt===cur.updatedAt&&
+        (version(p)>version(cur)||version(p)===version(cur)&&String(b.at(-1)?.id)>String(a.at(-1)?.id));
+      const next={...(wins?p:cur),history,comments:mergeById(cur?.comments,p.comments)};
+      const unrelated=cur&&version(cur)!==version(p)&&cur.versionId&&p.versionId&&
+        !a.some(h=>h.versionId===p.versionId)&&!b.some(h=>h.versionId===cur.versionId);
+      if(unrelated||next.approval?.versionId&&next.approval.versionId!==next.versionId){
+        delete next.approval;next.status="review";
+        toast("Abweichende Fassungen im Verlauf · erneute Prüfung erforderlich")
+      }
+      if(wins||next.comments.length!==(cur.comments||[]).length||history.length!==a.length||next.status!==cur.status){
+        map.set(p.id,next);changed++
       }
     }
     state.posts = Array.from(map.values());
@@ -899,7 +932,13 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
 
   function renderComments() {
     const p = editingId ? state.posts.find(x => x.id === editingId) : null;
-    $("#history").innerHTML=(p?.history||[]).slice().reverse().map(h=>'<p>v'+Number(h.revision)+' · '+esc(h.status)+' · '+esc(h.date)+' '+esc(h.time)+' · '+esc(new Date(h.at).toLocaleString("de-DE"))+'<br>'+esc(h.content)+'</p>').join("")||"Noch keine Änderungen protokolliert";
+    $("#history").innerHTML=historyOf(p).slice().reverse().map(h=>{
+      const approval=h.approval?"Freigabe am "+new Date(h.approval.at).toLocaleString("de-DE"):"Ohne protokollierte Freigabe";
+      const channel=CHANNELS[h.channel]?.label||h.channel||"Kanal unbekannt";
+      return '<details><summary>v'+Number(h.revision)+' · '+esc(h.title??"Alter Stand ohne Titel")+' · '+esc(channel)+' · '+esc(h.status)+'</summary>'+
+        '<p>'+esc(new Date(h.at).toLocaleString("de-DE"))+' · '+esc(approval)+'</p><p>Kampagne · '+esc(h.campaign||"—")+
+        ' · Termin · '+esc(h.date||"—")+' '+esc(h.time||"")+' · Medium · '+esc(h.mediaId||"—")+'</p><p style="white-space:pre-wrap">'+esc(h.content)+'</p></details>'
+    }).join("")||"Noch keine Änderungen protokolliert";
     const box = $("#comp-comments");
     if (!p || !(p.comments && p.comments.length)) {
       box.innerHTML = '<div style="font-size:12.5px;color:var(--sub)">Noch keine Review-Kommentare vorhanden.</div>';
@@ -968,7 +1007,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         commit(s => { s.media = s.media.filter(x => x.id !== b.dataset.delMedia); });
       }));
     }
-    $("#hs-list").innerHTML = state.hashtagSets.map(hs => '<div class="comment" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><strong>' + esc(hs.name) + '</strong><div style="font-size:12px;color:var(--brand)">' + esc(hs.tags.join(" ")) + '</div></div><button class="btn sm danger" data-del-hs="' + esc(hs.id) + '">✕</button></div>').join("");
+    $("#hs-list").innerHTML = state.hashtagSets.map(hs => '<div class="comment" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><strong>' + esc(hs.name) + '</strong><div style="font-size:12px;color:var(--brand)">' + esc(hs.tags.join(" ")) + '</div></div><button class="btn sm danger" aria-label="Hashtag-Gruppe löschen" data-del-hs="' + esc(hs.id) + '">✕</button></div>').join("");
     $$("[data-del-hs]").forEach(b => b.addEventListener("click", () => {
       commit(s => { s.hashtagSets = s.hashtagSets.filter(x => x.id !== b.dataset.delHs); });
     }));
@@ -1232,20 +1271,21 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   $("#comp-delete").onclick = () => {
     if (!editingId) return;
     const delId = editingId;
+    if(!confirm("Beitrag „"+state.posts.find(x=>x.id===delId)?.title+"“ löschen?"))return;
     commit(s => { s.posts = s.posts.filter(x => x.id !== delId); });
     openPostInComposer(null);
     toast("Beitrag gelöscht");
   };
   $("#btn-add-comment").onclick = () => {
     const txt = $("#comment-input").value.trim();
-    if (!txt) return;
+    if (!txt){$("#comment-input").focus();return toast("Bitte einen Kommentar eingeben.")}
     if (!editingId) $("#comp-save").click();
     const author = $("#c-name").value.trim() || "Team";
     commit(s => {
       const p = s.posts.find(x => x.id === editingId);
       if (p) {
         p.comments = p.comments || [];
-        p.comments.push({ id: uid(), author: author, text: txt, revision:p.revision||0, createdAt: Date.now() });
+        p.comments.push({ id: uid(), author: author, text: txt, revision:p.revision||0, versionId:p.versionId, createdAt: Date.now() });
         p.updatedAt = Date.now();
       }
     });
@@ -1285,15 +1325,15 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     toast("Beispieldaten wiederhergestellt");
   };
 
-  $("#btn-undo").onclick = () => { if (!undoStack.length) return; redoStack.push(snapshotClone(state)); const next=undoStack.pop();
+  $("#btn-undo").onclick = () => { if(!undoStack.length)return toast("Keine Änderung zum Rückgängigmachen."); redoStack.push(snapshotClone(state)); const next=undoStack.pop();
     recordChanges(state,next,["posts", "media", "hashtagSets"]);state=next;
     saveState(state);renderAll();collabBroadcast({type:"SYNC_STATE",payload:state}); toast("Rückgängig"); };
-  $("#btn-redo").onclick = () => { if (!redoStack.length) return; undoStack.push(snapshotClone(state)); const next=redoStack.pop();
+  $("#btn-redo").onclick = () => { if(!redoStack.length)return toast("Keine Änderung zum Wiederholen."); undoStack.push(snapshotClone(state)); const next=redoStack.pop();
     recordChanges(state,next,["posts", "media", "hashtagSets"]);state=next;
     saveState(state);renderAll();collabBroadcast({type:"SYNC_STATE",payload:state}); toast("Wiederholt"); };
 
   $("#btn-collab").onclick = () => $("#dlg-collab").showModal();
-  $("#c-join").onclick = joinBroadcastRoom;
+  $("#c-join").onclick = ()=>{joinBroadcastRoom();toast(bc?"Lokaler Raum aktiv.":"Lokaler Abgleich nicht verfügbar.")};
   $("#rtc-offer").onclick = async () => {
     const peer = createPeer();
     setupDC(peer.createDataChannel("redaktion"));
@@ -1366,8 +1406,8 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         const registered=typeof window.toolManager?.registerTool==='function'
           ? window.toolManager.registerTool({name,naturalLanguageProperties:{...props,title:description},execute})
           : document.modelContext?.registerTool?.({name,...props,execute});
-        Promise.resolve(registered).catch(()=>console.warn('Werkzeug nicht verfügbar',name))
-      } catch {console.warn('Werkzeug nicht verfügbar',name)}
+        Promise.resolve(registered).catch(()=>toast("Browser-Werkzeug nicht verfügbar · "+name))
+      } catch {toast("Browser-Werkzeug nicht verfügbar · "+name)}
     };
     register('get_calendar_summary','Beiträge und Freigaben zählen',async(input={})=>{return {posts:state.posts.length,approved:state.posts.filter(p=>p.status==="approved").length}});
     register('create_draft_post','Neuen Beitrag vorbereiten',async()=>{if(!confirm('WebMCP · Neuen Beitrag vorbereiten?'))return {requested:false};openPostInComposer(null);return {requested:true}}, {},false);
@@ -1385,6 +1425,18 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         else if(!el.hasAttribute('tabindex')){el.tabIndex=0;el.dataset.keyClick='';}
       }
     };
+    for(const b of document.querySelectorAll("button[data-file]")){
+      const field=document.getElementById(b.dataset.file);
+      b.onclick=()=>{field.value="";field.click()};
+      field.addEventListener("cancel",()=>b.focus())
+    }
+    const hint=e=>{
+      const b=e.target.closest?.("button[aria-label]:not([title])");
+      if(b&&b.innerText.trim().length<4)b.title=b.getAttribute("aria-label")
+    };
+    document.addEventListener("focusin",hint);
+    document.addEventListener("pointerover",hint);
+    document.addEventListener("close",e=>e.target.querySelector?.(".dialog-notice")?.remove(),true);
     prepare(document);
     new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))prepare(document)}).observe(document.body,{subtree:true,childList:true});
     document.addEventListener('keydown',e=>{

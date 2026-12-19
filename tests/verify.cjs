@@ -92,6 +92,18 @@ async function main(engine){
  for(const id of variants.slice(0,2)){await p.evaluate(id=>testApi.openPostInComposer(id),id);await p.selectOption('#f-status','approved');await click('#comp-save')}
  await p.evaluate(id=>testApi.commit(s=>s.posts.find(x=>x.id===id).mediaId='image'),variants[0])
  assert.deepEqual(await p.evaluate(()=>testApi.state.posts.filter(x=>x.title==='Kampagne').slice(0,2).map(x=>x.status)),['review','approved'])
+ const conflict=await p.evaluate(id=>{
+   const a=testApi,get=()=>a.state.posts.find(x=>x.id===id)
+   a.commit(()=>get().status='approved')
+   const original=structuredClone(get())
+   a.commit(()=>get().title='Neuer Titel')
+   const mine=get(),parallel={...mine,title:'Andere Fassung',versionId:'parallel',updatedAt:mine.updatedAt+1,
+      history:[...original.history,{...mine.history.at(-1),title:'Andere Fassung',id:'version-b',versionId:'parallel'}]}
+   a.mergeStates({posts:[parallel]});a.mergeStates({posts:[parallel]})
+   const h=get().history
+   return [h.at(-3).title,h.at(-3).channel===original.channel,h.at(-3).approval.versionId===original.versionId,h.slice(-2).map(x=>x.title).sort(),get().status]
+ },variants[2])
+ assert.deepEqual(conflict,['Kampagne',true,true,['Andere Fassung','Neuer Titel'],'review'])
  await fill('#comment-input','Review');await click('#btn-add-comment')
  await p.reload();await p.waitForFunction(()=>testApi.state.posts.some(x=>x.comments?.some(c=>c.text==='Review')))
 
