@@ -216,6 +216,18 @@ async function main(engine){
    for(const p of [host,guest])await p.waitForFunction(()=>window.link?.readyState==='open')
   }
   if(network==='rtc')await connect()
+  const editRow=t=>t.evaluate(()=>testApi.openPostInComposer('p_demo_1'))
+  const checkBoth=t=>t.waitForFunction(()=>testApi.state.posts.some(r=>r.id==='p_demo_1'&&r.title==='Gemeinsamer Titel'&&r.content==='Neuer Inhalt'))
+  for(const t of [host,guest])await editRow(t)
+  await host.fill('#f-title','Gemeinsamer Titel');await host.click('#comp-save')
+  await guest.waitForFunction(()=>testApi.state.posts.some(r=>r.id==='p_demo_1'&&r.title==='Gemeinsamer Titel'))
+  await guest.fill('#f-content','Neuer Inhalt');await guest.click('#comp-save')
+  for(const t of [host,guest]){await checkBoth(t);await editRow(t)}
+  await host.fill('#f-title','Links');await guest.fill('#f-title','Rechts')
+  await host.click('#comp-save');await guest.click('#comp-save')
+  for(const t of [host,guest])await t.waitForSelector('[data-resolve=title]')
+  await host.locator('[data-resolve=title]').filter({hasText:'Links'}).click()
+  for(const t of [host,guest])await t.waitForFunction(()=>testApi.state.posts.some(r=>r.id==='p_demo_1'&&r.title==='Links'&&r.content==='Neuer Inhalt')&&!document.querySelector('[data-resolve=title]'))
   const write=(tab,id)=>tab.evaluate(id=>{
     const fn=s=>{
       const list=s.posts

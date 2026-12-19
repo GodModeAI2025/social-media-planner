@@ -220,10 +220,10 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   </div>
   <nav class="nav" role="tablist">
     <button class="active" data-view="calendar">Redaktionskalender</button>
-    <button data-view="composer">Post-Composer</button>
+    <button data-view="composer">Beitrag bearbeiten</button>
     <button data-view="pipeline">Kampagnen &amp; Pipeline</button>
     <button data-view="library">Mediathek &amp; Hashtags</button>
-    <button data-view="analytics">Analytics &amp; Export</button>
+    <button data-view="analytics">Auswertung und Export</button>
   </nav>
   <div class="actions">
     <button class="btn sm" id="btn-undo" title="Rückgängig">↶</button>
@@ -347,7 +347,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
           <div id="comp-comments" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
           <div style="display:flex;gap:8px">
             <input type="text" id="comment-input" placeholder="Review-Kommentar hinzufügen …" style="flex:1">
-            <button class="btn" id="btn-add-comment">Senden</button>
+            <button class="btn" id="btn-add-comment">Kommentar hinzufügen</button>
           </div>
         </div>
       </div>
@@ -649,18 +649,24 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       return false
     }
     window.addEventListener("beforeunload",e=>{if(writeFailed){e.preventDefault();e.returnValue=""}});
-  async function saveState(st) {
-    st.savedAt=Math.max(Date.now(),(st.savedAt||0)+1);let mirrored=false;
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...st, media: st.media }));mirrored=true; } catch (e) {}
-    if(!idb)writeResult(mirrored);
-    if (idb) {
-      try {
-        const tx = idb.transaction("kv", "readwrite");
-        tx.objectStore("kv").put(st, "state");
-        tx.oncomplete=()=>writeResult(true);
-        tx.onabort=()=>writeResult(mirrored);
-      } catch {writeResult(mirrored)}
-    }
+  const writerId=uid();
+  function saveState(st){
+    const mirror=value=>{
+      try{localStorage.setItem(STORE_KEY,JSON.stringify(value));return true}catch{return false}
+    };
+    if(!idb){writeResult(mirror(st));return}
+    let snapshot;
+    try{
+      const tx=idb.transaction("kv","readwrite"),store=tx.objectStore("kv");
+      store.get("state").onsuccess=e=>{
+        const latest=e.target.result;
+        if(latest&&latest.writer!==writerId)mergeStates(latest,false);
+        snapshot=structuredClone({...state,writer:writerId,savedAt:Math.max(Date.now(),(latest?.savedAt||0)+1)});
+        store.put(snapshot,"state")
+      };
+      tx.oncomplete=()=>{mirror(snapshot);writeResult(true)};
+      tx.onabort=()=>writeResult(mirror(st))
+    }catch{writeResult(mirror(st))}
   }
 
   function makeDemoState() {
@@ -724,12 +730,13 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       content:p.content,mediaId:p.mediaId,versionId:p.versionId,approval:p.approval?{...p.approval}:null}
   }
   const historyOf=p=>Array.isArray(p?.history)?p.history.filter(h=>h&&typeof h==="object"):[];
-  function commit(mutator, broadcast) {
+  function commit(mutator, broadcast,source,forced) {
     if (broadcast === undefined) broadcast = true;
     undoStack.push(snapshotClone(state));
     if (undoStack.length > 30) undoStack.shift();
     redoStack = [];
     const before=snapshotClone(state);mutator(state);
+    recordFields(before,state,source,forced);
     recordChanges(before,state,["posts", "media", "hashtagSets"]);
     for(const p of state.posts){
       const prev=before.posts.find(x=>x.id===p.id);
@@ -763,7 +770,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     for (const x of (b || [])) if (!m.has(x.id)) m.set(x.id, x);
     return Array.from(m.values());
   }
-  function mergeStates(incoming) {
+  function mergeStates(incoming,write=true) {
     if (!incoming || !Array.isArray(incoming.posts)) return 0;
     const sync=applyRemovals(state,incoming,["posts","media","hashtagSets"]);
     incoming=sync.theirs;state=sync.ours;
@@ -778,20 +785,26 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       const wins=!cur||p.updatedAt>cur.updatedAt||p.updatedAt===cur.updatedAt&&
         (version(p)>version(cur)||version(p)===version(cur)&&String(b.at(-1)?.id)>String(a.at(-1)?.id));
       const next={...(wins?p:cur),history,comments:mergeById(cur?.comments,p.comments)};
+      const source=wins?cur:p,original=version(next);
+      if(source)reconcileFields(next,source);
+      if(original!==version(next)){
+        delete next.approval;next.status="review";
+        next.versionId="abgleich-"+next.changes.map(x=>x.id).join("-");
+      }
       const unrelated=cur&&version(cur)!==version(p)&&cur.versionId&&p.versionId&&
         !a.some(h=>h.versionId===p.versionId)&&!b.some(h=>h.versionId===cur.versionId);
       if(unrelated||next.approval?.versionId&&next.approval.versionId!==next.versionId){
         delete next.approval;next.status="review";
         toast("Abweichende Fassungen im Verlauf · erneute Prüfung erforderlich")
       }
-      if(wins||next.comments.length!==(cur.comments||[]).length||history.length!==a.length||next.status!==cur.status){
+      if(wins||!fieldEqual(cur.changes,next.changes)||next.comments.length!==(cur.comments||[]).length||history.length!==a.length||next.status!==cur.status){
         map.set(p.id,next);changed++
       }
     }
     state.posts = Array.from(map.values());
     if(Array.isArray(incoming.hashtagSets)){const size=state.hashtagSets.length;state.hashtagSets=mergeById(state.hashtagSets,incoming.hashtagSets);changed+=state.hashtagSets.length-size}
     if(Array.isArray(incoming.media)){const prior=state.media.length;state.media=mergeById(state.media,incoming.media.filter(m=>m&&/^data:image\/(png|jpeg|webp);base64,/.test(m.dataUrl)));changed+=state.media.length-prior}
-    if (changed) { undoStack=[];redoStack=[];saveState(state);renderAll(); }
+    if (changed) { undoStack=[];redoStack=[];if(write)saveState(state);renderAll(); }
     return changed;
   }
 
@@ -883,6 +896,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     if(composerContent()!==savedComposer&&!confirm("Ungespeicherte Änderungen am Beitrag verwerfen?"))return;
     editingId = id;
     const p = id ? state.posts.find(x => x.id === id) : null;
+    openedRecord=structuredClone(p);
     $("#comp-heading").textContent = p ? "Beitrag bearbeiten" : "Neuen Beitrag verfassen";
     $("#comp-delete").style.display = p ? "" : "none";
     $("#f-title").value = p ? p.title : "";
@@ -1260,14 +1274,18 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     commit(s => {
       if (editingId) {
         const idx = s.posts.findIndex(x => x.id === editingId);
-        if (idx >= 0) s.posts[idx] = { ...s.posts[idx], ...data };
+        if (idx >= 0) {
+          const latest=s.posts[idx],patch=changedValues(data,openedRecord,latest);
+          if(openedRecord&&version(latest)!==version(openedRecord)&&patch.status==="approved")patch.status="review";
+          s.posts[idx]={...latest,...patch}
+        }
       } else {
         editingId = uid();
         s.posts.push({ id: editingId, comments: [], ...data });
       }
-    });
+    },true,openedRecord);
     const current=state.posts.find(x=>x.id===editingId);
-    $("#f-status").value=current.status;savedComposer=composerContent();
+    savedComposer=composerContent();openPostInComposer(editingId);
     $("#comp-delete").style.display = "";
     toast(current.status!==data.status?"Fassung gespeichert · erneute Prüfung erforderlich":"Beitrag gespeichert");
   };
@@ -1275,7 +1293,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     $("#comp-save").click();
     commit(s=>{
       const p=s.posts.find(x=>x.id===editingId);p.family??=p.id;
-      for(const channel of Object.keys(CHANNELS))if(!s.posts.some(x=>x.family===p.family&&x.channel===channel))s.posts.push({...p,id:uid(),channel,status:"entwurf",comments:[],history:[],approval:null})
+      for(const channel of Object.keys(CHANNELS))if(!s.posts.some(x=>x.family===p.family&&x.channel===channel))s.posts.push({...p,changes:[],id:uid(),channel,status:"entwurf",comments:[],history:[],approval:null})
     });switchView("pipeline")
   };
   $("#comp-delete").onclick = () => {
@@ -1336,10 +1354,10 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   };
 
   $("#btn-undo").onclick = () => { if(!undoStack.length)return toast("Keine Änderung zum Rückgängigmachen."); redoStack.push(snapshotClone(state)); const next=undoStack.pop();
-    recordChanges(state,next,["posts", "media", "hashtagSets"]);state=next;
+    recordFields(state,next);recordChanges(state,next,["posts", "media", "hashtagSets"]);state=next;
     saveState(state);renderAll();collabBroadcast({type:"SYNC_STATE",payload:state}); toast("Rückgängig"); };
   $("#btn-redo").onclick = () => { if(!redoStack.length)return toast("Keine Änderung zum Wiederholen."); undoStack.push(snapshotClone(state)); const next=redoStack.pop();
-    recordChanges(state,next,["posts", "media", "hashtagSets"]);state=next;
+    recordFields(state,next);recordChanges(state,next,["posts", "media", "hashtagSets"]);state=next;
     saveState(state);renderAll();collabBroadcast({type:"SYNC_STATE",payload:state}); toast("Wiederholt"); };
 
   $("#btn-collab").onclick = () => $("#dlg-collab").showModal();
@@ -1454,7 +1472,77 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     try { await navigator.clipboard.writeText(url); toast("Link in Zwischenablage kopiert"); } catch (e) { toast("Link erzeugt"); }
   };
 
+  const revisionLabels={"title": "Titel", "content": "Inhalt", "channel": "Kanal", "campaign": "Kampagne", "mediaId": "Bild", "scheduledDate": "Datum", "scheduledTime": "Uhrzeit"};
+  const fieldEqual=(a,b)=>JSON.stringify(a??"")===JSON.stringify(b??"");
+  let openedRecord=null;
+  function choices(row,key){
+    const ops=(row?.changes||[]).filter(op=>op.key===key);
+    const replaced=new Set(ops.flatMap(op=>op.parents));
+    return ops.filter(op=>!replaced.has(op.id))
+  }
+  function reconcileFields(target,other){
+    const all=new Map();
+    for(const entry of [...(target.changes||[]),...(other.changes||[])]){
+      const {key,id,value,parents}=entry;
+      if(!Object.hasOwn(revisionLabels,key)||typeof id!=="string"||!Array.isArray(parents)||!parents.every(x=>typeof x==="string"))continue;
+      if(key==="tags"?!Array.isArray(value)||!value.every(t=>typeof t==="string"):key==="points"?!Number.isFinite(value):typeof value!=="string")continue;
+      all.set(id,{key,id,value,parents})
+    }
+    if(!all.size)return;
+    target.changes=[...all.values()].sort((a,b)=>a.id.localeCompare(b.id));
+    for(const key of Object.keys(revisionLabels)){
+      const selected=choices(target,key).at(-1);
+      if(selected)target[key]=structuredClone(selected.value)
+    }
+  }
+  function recordFields(before,after,source,forced){
+    for(const row of after.posts){
+      const prev=before.posts.find(x=>x.id===row.id);
+      if(!prev)continue;
+      const base=source?.id===row.id?source:prev;
+      const log=[];
+      for(const key of Object.keys(revisionLabels)){
+        if(fieldEqual(prev[key],row[key])&&!(source?.id===row.id&&forced===key))continue;
+        log.push({key,id:uid(),parents:choices(base,key).map(op=>op.id),value:structuredClone(row[key]??"")})
+      }
+      if(log.length){
+        row.changes=prev.changes||[];
+        reconcileFields(row,{changes:log});
+        row.updatedAt=Math.max(row.updatedAt||0,(prev.updatedAt||0)+1,Date.now())
+      }
+    }
+  }
+  function changedValues(data,base,current){
+    if(!base||!current)return data;
+    const edited={};
+    for(const key of Object.keys(data))if(!fieldEqual(data[key],base[key]))edited[key]=data[key];
+    return edited
+  }
+  function renderDisputes(){
+    let box=document.getElementById("disputes");
+    if(!box){
+      box=document.createElement("section");box.className="card";box.id="disputes";box.setAttribute("aria-label","Parallele Eingaben");
+      document.querySelector("main").prepend(box)
+    }
+    box.replaceChildren();
+    for(const row of state.posts)for(const key of Object.keys(revisionLabels)){
+      const ops=choices(row,key);
+      if(new Set(ops.map(o=>JSON.stringify(o.value))).size<2)continue;
+      const label=document.createElement("p");
+      label.textContent="Konflikt bei „"+row.title+"“ · "+revisionLabels[key]+". Welche Fassung übernehmen?";
+      box.append(label);
+      for(const op of ops){
+        const b=document.createElement("button");b.type="button";b.className="btn";b.dataset.resolve=key;
+        b.style.cssText="max-width:100%;height:auto;white-space:pre-wrap;overflow-wrap:anywhere";
+        b.textContent="Übernehmen · "+(String(op.value)||"Leerer Wert");
+        b.onclick=()=>commit(s=>{s.posts.find(x=>x.id===row.id)[key]=op.value},true,row,key);
+        box.append(b)
+      }
+    }
+    box.hidden=!box.childElementCount
+  }
   function renderAll() {
+    renderDisputes();
     renderCalendar();
     renderComposerAux();
     updateComposerPreview();
