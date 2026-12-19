@@ -124,6 +124,84 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   body{background:#fff}
   .card,.kpi{box-shadow:none;break-inside:avoid}
 }
+
+    [hidden]{display:none!important}
+    :root{--signal:#633bd3;--key:#5536c5;--onkey:white;--ring:#502bb1}
+    :focus-visible{outline:3px solid var(--ring)!important;outline-offset:3px}
+    :is(button,input,textarea,select){max-width:100%;min-width:0}
+    button{touch-action:manipulation;justify-content:center;overflow-wrap:anywhere;transition:background-color .14s,transform .15s}
+    button:active:not(:disabled){transform:scale(.97);filter:brightness(.91);transition:none}
+    button:disabled{cursor:default}
+    dialog{max-width:calc(100vw - 20px)!important;max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface)}
+    :is(.card,.stack,.brand,header>*,nav,.row>*,.api-grid>*,.doc-grid>*,.builder-grid>*,.slide-grid>*,.poll-grid>*,main,section,aside){min-width:0;overflow-wrap:anywhere}
+    .card,nav,.brand,canvas,audio,video{max-width:100%}
+    nav.tabs,nav.view-tabs{flex-wrap:wrap;max-width:100%}
+    nav button[aria-selected=true]{font-weight:700}
+    .stage-title{color:var(--key)!important}
+    .brand h1{letter-spacing:-.02em}
+    .field-item,.field-row,.cal-nav,.top-actions,.toolbar{flex-wrap:wrap}
+    @media screen and (max-width:980px){
+      header.topbar,body>header{position:relative!important;top:auto;padding:10px 12px}
+      main.wrap,body>main{padding:12px}
+      .card{padding:14px}
+      .doc-grid,.slide-grid,.api-grid,.builder-grid,.poll-grid{grid-template-columns:minmax(0,1fr)}
+      .row>*{min-width:min(100%,165px)!important}
+      .brand{flex-wrap:wrap}
+      nav.tabs,nav.view-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));width:100%}
+      nav.tabs button,nav.view-tabs button{white-space:normal;padding:6px;line-height:1.25}
+      #workbookTitle{width:min(100%,15rem)!important}
+      .card:has(table),.card:has(canvas),.card:has(.month-grid){overflow-x:auto}
+      .scale-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+      .slide-form{grid-template-columns:minmax(0,1fr)}
+    }
+    @media (pointer:coarse),(max-width:600px){
+      button,select,input:not([type=checkbox],[type=radio],[type=hidden]){min-height:44px}
+      button{min-width:min(44px,100%)}
+      input,select,textarea{font-size:1rem}
+    }
+    @media screen and (prefers-color-scheme:dark){
+      :root{color-scheme:dark;--bg:#14131c;--surface:#201f2c;--ink:#f6f5ff;--sub:#c6c3d6;--edge:#535164;--brand:#cabaff;--accent:#cdbfff;--deep:#e7dfff;--pale:#383059;--key:#d0c0ff;--ring:#e8c9ff;--teal:#7ce6ce;--teal-bg:#133e38;--teal-pale:#133e38;--error:#ffa7be;--error-pale:#53213a;--error-bg:#53213a;--amber:#ffd993;--amber-bg:#493413;--warn:#ffd993;--warn-pale:#493413;--blue:#abd2ff;--blue-bg:#1a3459;--sky:#abd2ff;--sky-bg:#1a3459;--shadow:0 2px 6px #0002}
+      body>header,header.topbar,dialog,.card,.panel,nav.tabs button[aria-selected=true],nav.view-tabs button[aria-selected=true],.sidebar,th,td,.stage-col,.kanban-col,.cal-cell,.month-cell,.page,.editor,.day-cell,.lane,.col,.column,.doc-item,.table-wrap{background-color:var(--surface)}
+      :is(.btn-primary,.primary,.brand-icon,.logo,.btn.primary,button.primary,button.active,.btn-p,.active .badge){background:#6741cc!important;color:white!important}
+      input,textarea,select,[contenteditable=true]{background-color:var(--bg);color:var(--ink)}
+      ::placeholder{color:var(--sub)}
+      .btn-pale:hover,button:not(.btn-primary):not(.primary):hover{background:var(--pale);color:var(--deep)}
+      .toast,#toast{background:#39314f;color:white}
+      .slide-canvas,.din-page{color:#211f28}
+    }
+    .field-controls{flex-wrap:wrap;max-width:100%}
+    .field-item>*{min-width:0;max-width:100%}
+    @media screen and (prefers-color-scheme:dark){
+      .month-cell.other,.cal-cell.other,.k-col,table.sheet-grid th,table.sheet-grid th:first-child,table.sheet-grid td:first-child,.field-item.active .field-type-badge{background:var(--bg)!important}
+      .cal-cell.today,table.sheet-grid td.selected,.month-cell:hover,.week-slot:hover,tr:hover td{background:var(--pale)!important}
+      .month-cell.today .day-num,.btn.primary,.btn.active,#btnTimerSave{background:#5135ad!important;color:#fff}
+      #btnTimerSave{background:#14604f!important}
+      button.active small,button[aria-pressed=true] small{color:inherit!important}
+    }
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}button:active{transform:none!important}}
+    @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){body>header,header.topbar,dialog{background:var(--surface)!important;backdrop-filter:none!important}dialog::backdrop{background:#15121f}}
+    @media (prefers-contrast:more){:root{--edge:currentColor;--sub:var(--ink)}button,input,textarea,select{border:1px solid currentColor!important}}
+    @media print{dialog{overflow:visible;max-height:none;max-width:none}}
+
+@media screen{
+ table{overflow-wrap:normal;word-break:normal}
+ table:not(.sheet-grid){min-width:max-content}
+ .card:has(table){overflow-x:auto}
+}
+@media screen and (max-width:1070px){
+ header.topbar{position:static;flex-wrap:wrap}
+ header.topbar .nav{flex:1 0 100%;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ header.topbar .nav button{line-height:1.2;padding:6px;min-width:0;overflow-wrap:normal;hyphens:auto}
+}
+#cal-container{overflow-x:auto}
+.cal-grid{grid-template-columns:repeat(7,minmax(0,1fr));min-width:730px}
+.cal-cell,.cal-item,.field,#view-composer .card>div{min-width:0}
+.cal-item{max-width:100%}
+@media screen and (max-width:750px){
+ #view-composer div[style*="grid-template-columns"],#view-composer .grid-2,#view-composer .card>div[style*="grid"]{grid-template-columns:minmax(0,1fr)!important}
+ #view-composer .toolbar-group{flex-wrap:wrap}
+ .cal-add{opacity:1}
+}
 </style>
 </head>
 <body>
@@ -172,7 +250,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         </select>
       </div>
     </div>
-    <div id="cal-container"></div>
+    <div id="cal-container" tabindex="0" role="region" aria-label="Redaktionskalender, horizontal scrollbar"></div>
   </section>
 
   <section id="view-composer" class="view">
@@ -204,7 +282,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
                 <option value="idee">Idee</option>
                 <option value="entwurf">Entwurf</option>
                 <option value="review">Review</option>
-                <option value="geplant">Geplant</option>
+                <option value="approved">Freigegeben</option><option value="geplant">Geplant</option>
                 <option value="veroeffentlicht">Veröffentlicht</option>
               </select>
             </label>
@@ -259,6 +337,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
 
         <div class="card">
           <h2>Team-Review &amp; Kommentare</h2>
+          <details><summary>Änderungen und Freigabe</summary><div id="history"></div></details><button type="button" class="btn" id="variants">Weitere Kanalfassungen anlegen</button>
           <div id="comp-comments" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
           <div style="display:flex;gap:8px">
             <input type="text" id="comment-input" placeholder="Review-Kommentar hinzufügen …" style="flex:1">
@@ -386,6 +465,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     { id: "idee", label: "Idee" },
     { id: "entwurf", label: "Entwurf" },
     { id: "review", label: "Review" },
+    {id:"approved",label:"Freigegeben"},
     { id: "geplant", label: "Geplant" },
     { id: "veroeffentlicht", label: "Veröffentlicht" }
   ];
@@ -429,7 +509,10 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
           r.onerror = () => res(null);
         } catch (e) { res(null); }
       });
-      if (val) return val;
+      if(val){
+        try{const copy=JSON.parse(localStorage.getItem(STORE_KEY)||"null");if(copy?.savedAt>(val.savedAt||0)&&copy.posts)return copy}catch{}
+        return val
+      }
     }
     try {
       const raw = localStorage.getItem(STORE_KEY);
@@ -437,11 +520,14 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     } catch (e) { return null; }
   }
   async function saveState(st) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...st, media: st.media.slice(0, 10) })); } catch (e) {}
+    st.savedAt=Math.max(Date.now(),(st.savedAt||0)+1);let mirrored=false;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...st, media: st.media }));mirrored=true; } catch (e) {}
+    if(!idb&&!mirrored)toast("Speichern nicht möglich. Jetzt JSON exportieren.");
     if (idb) {
       try {
         const tx = idb.transaction("kv", "readwrite");
         tx.objectStore("kv").put(st, "state");
+        tx.onabort=()=>{if(!mirrored)toast("Nicht gespeichert. Jetzt JSON exportieren.")};
       } catch (e) {}
     }
   }
@@ -500,12 +586,29 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   let editingId = null;
 
   function snapshotClone(s) { return JSON.parse(JSON.stringify(s)); }
+  const version=p=>JSON.stringify([p.title,p.channel,p.content,p.mediaId]);
   function commit(mutator, broadcast) {
     if (broadcast === undefined) broadcast = true;
     undoStack.push(snapshotClone(state));
     if (undoStack.length > 30) undoStack.shift();
     redoStack = [];
-    mutator(state);
+    const before=snapshotClone(state);mutator(state);
+    for(const p of state.posts){
+      const prev=before.posts.find(x=>x.id===p.id);
+      const changed=!prev||version(p)!==version(prev);
+      if(changed){
+        p.revision=(prev?.revision||0)+1;
+        delete p.approval;
+        if(prev?.approval||prev&&["approved","geplant","veroeffentlicht"].includes(prev.status)||p.status==="approved")p.status="review";
+      }
+      if(p.status==="approved"&&!changed&&!p.approval)p.approval={revision:p.revision||0,at:Date.now()};
+      if(p.status==="review"||p.status==="entwurf")delete p.approval;
+      if(["geplant","veroeffentlicht"].includes(p.status)&&(!p.scheduledDate||!p.scheduledTime||!p.approval&&prev?.status!==p.status)){p.status="review";toast("Vor der Planung Termin setzen und Fassung freigeben")}
+      if(changed||p.status!==prev?.status||prev?.scheduledDate!==p.scheduledDate||prev?.scheduledTime!==p.scheduledTime){
+        (p.history??=[]).push({at:Date.now(),revision:p.revision||0,status:p.status,date:p.scheduledDate,time:p.scheduledTime,content:p.content,mediaId:p.mediaId});
+        p.updatedAt=Date.now()
+      }
+    }
     saveState(state);
     renderAll();
     if (broadcast) collabBroadcast({ type: "SYNC_STATE", payload: state });
@@ -522,8 +625,9 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     let changed = 0;
     const map = new Map(state.posts.map(p => [p.id, p]));
     for (const p of incoming.posts) {
+      if(!p||typeof p.id!=="string"||typeof p.content!=="string"||p.comments&&!Array.isArray(p.comments)||p.scheduledDate&&!/^\d{4}-\d\d-\d\d$/.test(p.scheduledDate)||p.scheduledTime&&!/^\d\d:\d\d$/.test(p.scheduledTime))continue;
       const cur = map.get(p.id);
-      if (!cur || (p.updatedAt || 0) > (cur.updatedAt || 0)) {
+      if (!cur || (p.updatedAt || 0) > (cur.updatedAt || 0) || (p.updatedAt===cur.updatedAt&&version(p)>version(cur))) {
         const mergedComments = mergeById(cur ? cur.comments : [], p.comments || []);
         map.set(p.id, { ...p, comments: mergedComments });
         changed++;
@@ -534,7 +638,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     }
     state.posts = Array.from(map.values());
     if (Array.isArray(incoming.hashtagSets)) state.hashtagSets = mergeById(state.hashtagSets, incoming.hashtagSets);
-    if (Array.isArray(incoming.media)) state.media = mergeById(state.media, incoming.media);
+    if(Array.isArray(incoming.media)){const prior=state.media.length;state.media=mergeById(state.media,incoming.media.filter(m=>m&&/^data:image\/(png|jpeg|webp);base64,/.test(m.dataUrl)));changed+=state.media.length-prior}
     if (changed) { saveState(state); renderAll(); }
     return changed;
   }
@@ -679,12 +783,13 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
 
   function renderComments() {
     const p = editingId ? state.posts.find(x => x.id === editingId) : null;
+    $("#history").innerHTML=(p?.history||[]).slice().reverse().map(h=>'<p>v'+Number(h.revision)+' · '+esc(h.status)+' · '+esc(h.date)+' '+esc(h.time)+' · '+esc(new Date(h.at).toLocaleString("de-DE"))+'<br>'+esc(h.content)+'</p>').join("")||"Noch keine Änderungen protokolliert";
     const box = $("#comp-comments");
     if (!p || !(p.comments && p.comments.length)) {
       box.innerHTML = '<div style="font-size:12.5px;color:var(--sub)">Noch keine Review-Kommentare vorhanden.</div>';
       return;
     }
-    box.innerHTML = p.comments.map(c => '<div class="comment"><div class="comment-meta"><strong>' + esc(c.author) + '</strong> · ' + new Date(c.createdAt).toLocaleString("de-DE") + '</div><div>' + esc(c.text) + '</div></div>').join("");
+    box.innerHTML = p.comments.map(c => '<div class="comment"><div class="comment-meta"><strong>' + esc(c.author) + '</strong> · ' + (c.revision!=null?"v"+Number(c.revision)+" · ":"") + new Date(c.createdAt).toLocaleString("de-DE") + '</div><div>' + esc(c.text) + '</div></div>').join("");
   }
 
   function renderPipeline() {
@@ -741,8 +846,9 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     if (!state.media.length) {
       mg.innerHTML = '<div style="color:var(--sub);font-size:13px">Noch keine Bilder hochgeladen. Bilder werden lokal komprimiert in IndexedDB gespeichert.</div>';
     } else {
-      mg.innerHTML = state.media.map(m => '<div class="media-card"><img src="' + m.dataUrl + '" alt="' + esc(m.name) + '"><div class="m-info"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span><button class="btn sm danger" data-del-media="' + esc(m.id) + '">✕</button></div></div>').join("");
+      mg.innerHTML = state.media.map(m => '<div class="media-card"><img src="' + esc(m.dataUrl) + '" alt="' + esc(m.name) + '"><div class="m-info"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span><button class="btn sm danger" data-del-media="' + esc(m.id) + '">✕</button></div></div>').join("");
       $$("[data-del-media]").forEach(b => b.addEventListener("click", () => {
+        if(state.posts.some(p=>p.mediaId===b.dataset.delMedia))return toast("Bild wird noch verwendet");
         commit(s => { s.media = s.media.filter(x => x.id !== b.dataset.delMedia); });
       }));
     }
@@ -791,6 +897,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       { l: "Veröffentlicht", v: pub, s: "Abgeschlossen" }
     ].map(k => '<div class="kpi"><div class="label">' + k.l + '</div><div class="val">' + k.v + '</div><div class="sub">' + k.s + '</div></div>').join("");
 
+    const campaigns=[...new Set(state.posts.map(p=>p.campaign||"Ohne Kampagne"))];
     const maxCh = Math.max(1, ...Object.keys(CHANNELS).map(k => state.posts.filter(p => p.channel === k).length));
     $("#chart-channels").innerHTML = '<h3 style="margin-bottom:8px;font-size:13.5px;color:var(--sub)">Nach Kanal</h3>' +
       Object.entries(CHANNELS).map(entry => {
@@ -805,6 +912,10 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         const c = state.posts.filter(p => p.status === st.id).length;
         return '<div class="bar-row"><span>' + st.label + '</span><div class="bar-track"><div class="bar-fill" style="width:' + ((c/maxSt)*100) + '%"></div></div><strong style="text-align:right">' + c + '</strong></div>';
       }).join("");
+    $("#chart-status").insertAdjacentHTML("beforeend","<h3>Kampagnen</h3>"+campaigns.map(name=>{
+      const posts=state.posts.filter(p=>(p.campaign||"Ohne Kampagne")===name);
+      return "<p>"+esc(name)+" · "+posts.length+" Beiträge · "+posts.filter(p=>p.approval).length+" freigegeben · "+posts.filter(p=>p.status==="veroeffentlicht").length+" veröffentlicht</p>"
+    }).join(""));
   }
 
   function downloadBlob(content, filename, mime) {
@@ -822,11 +933,13 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   }
   function exportICS() {
     const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RedaktionsPlaner//HTML-Only//DE"];
+    const encode=x=>String(x??"").replace(/\\/g,"\\\\").replace(/\r\n?|\n/g,"\\n").replace(/([,;])/g,"\\$1");
+    const stamp=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
     for (const p of state.posts) {
       if (!p.scheduledDate) continue;
       const dt = p.scheduledDate.replace(/-/g, "");
       const tm = (p.scheduledTime || "09:00").replace(":", "") + "00";
-      lines.push("BEGIN:VEVENT", "UID:" + p.id + "@redaktionsplaner.local", "DTSTART:" + dt + "T" + tm, "SUMMARY:" + p.title.replace(/\r?\n/g, " "), "DESCRIPTION:" + p.content.replace(/\r?\n/g, "\\n"), "END:VEVENT");
+      lines.push("BEGIN:VEVENT","UID:"+encode(p.id)+"@redaktionsplaner.local","DTSTAMP:"+stamp,"DTSTART:"+dt+"T"+tm,"SUMMARY:"+encode(p.title),"DESCRIPTION:"+encode(p.content),"END:VEVENT");
     }
     lines.push("END:VCALENDAR");
     downloadBlob(lines.join("\r\n"), "redaktionsplan.ics", "text/calendar;charset=utf-8");
@@ -841,7 +954,46 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   function collabBroadcast(msg) {
     const pkt = JSON.stringify({ ...msg, senderId: senderId });
     if (bc) try { bc.postMessage(pkt); } catch (e) {}
-    if (dc && dc.readyState === "open") try { dc.send(pkt); } catch (e) {}
+    if(dc?.readyState==="open")sendSnapshot(dc,pkt)
+  }
+  const outgoing=new WeakMap();
+  function sendSnapshot(ch,pkt){
+    // Full snapshots supersede older queued versions. Send at most one at a time.
+    if(pkt.length>24*1024*1024)return toast("Über 24 MiB. Bitte als Datei übertragen.");
+    const q=outgoing.get(ch);
+    if(q){q.next=pkt;return}
+    const batch={next:null};outgoing.set(ch,batch);
+    const id=uid();let pos=0;
+    const flush=()=>{
+      if(ch.readyState!=="open")return;
+      try{
+        while(pos<pkt.length){
+          if(ch.bufferedAmount>262144){ch.bufferedAmountLowThreshold=65536;ch.onbufferedamountlow=flush;return}
+          const part=pkt.slice(pos,pos+10000);
+          ch.send(pkt.length<10000?pkt:JSON.stringify({type:"CHUNK",id,pos,part,last:pos+part.length===pkt.length}));
+          pos+=part.length
+        }
+        ch.onbufferedamountlow=null;outgoing.delete(ch);
+        if(batch.next)sendSnapshot(ch,batch.next)
+      }catch{outgoing.delete(ch);toast("Übertragung unterbrochen. Bitte neu verbinden.")}
+    };
+    flush()
+  }
+  function bindReceiver(ch){
+    let current=null;
+    ch.onmessage=({data})=>{
+      if(ch!==dc||typeof data!=="string"||data.length>1000000)return;
+      try{
+        const m=JSON.parse(data);
+        if(m.type!=="CHUNK")return handleCollabMessage(m);
+        if(typeof m.part!=="string"||m.part.length>10000||typeof m.id!=="string")return;
+        if(m.pos===0)current={id:m.id,raw:""};
+        if(!current||m.id!==current.id||m.pos!==current.raw.length)return;
+        current.raw+=m.part;
+        if(current.raw.length>24*1024*1024){current=null;return}
+        if(m.last){handleCollabMessage(current.raw);current=null}
+      }catch{}
+    }
   }
   function handleCollabMessage(raw) {
     try {
@@ -876,7 +1028,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   function setupDC(channel) {
     dc = channel;
     dc.onopen = () => { setCollabStatus("WebRTC DataChannel verbunden! Live-P2P aktiv.", true); collabBroadcast({ type: "SYNC_STATE", payload: state }); };
-    dc.onmessage = e => handleCollabMessage(e.data);
+    bindReceiver(dc);
     dc.onclose = () => setCollabStatus("WebRTC-Verbindung getrennt.", false);
   }
   function waitIce(peer) {
@@ -945,8 +1097,17 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         s.posts.push({ id: editingId, comments: [], ...data });
       }
     });
+    const current=state.posts.find(x=>x.id===editingId);
+    $("#f-status").value=current.status;
     $("#comp-delete").style.display = "";
-    toast("Beitrag gespeichert");
+    toast(current.status!==data.status?"Fassung gespeichert · erneute Prüfung erforderlich":"Beitrag gespeichert");
+  };
+  $("#variants").onclick=()=>{
+    $("#comp-save").click();
+    commit(s=>{
+      const p=s.posts.find(x=>x.id===editingId);p.family??=p.id;
+      for(const channel of Object.keys(CHANNELS))if(!s.posts.some(x=>x.family===p.family&&x.channel===channel))s.posts.push({...p,id:uid(),channel,status:"entwurf",comments:[],history:[],approval:null})
+    });switchView("pipeline")
   };
   $("#comp-delete").onclick = () => {
     if (!editingId) return;
@@ -964,7 +1125,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       const p = s.posts.find(x => x.id === editingId);
       if (p) {
         p.comments = p.comments || [];
-        p.comments.push({ id: uid(), author: author, text: txt, createdAt: Date.now() });
+        p.comments.push({ id: uid(), author: author, text: txt, revision:p.revision||0, createdAt: Date.now() });
         p.updatedAt = Date.now();
       }
     });
@@ -1065,96 +1226,44 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     joinBroadcastRoom();
   })();
 
-  /* ===== Progressive WebMCP Adapter (W3C toolManager + Chrome modelContext) ===== */
-  (function registerWebMcpTools() {
-    const tools = [
-      {
-        name: "list_posts",
-        title: "Beiträge auflisten",
-        description: "Listet geplante und entworfene Social-Media-Beiträge (optional nach Kanal oder Status gefiltert).",
-        inputSchema: { type: "object", properties: { channel: { type: "string" }, status: { type: "string" } } },
-        annotations: { readOnlyHint: true, consequentialHint: false },
-        execute: async (args = {}) => {
-          const list = (state.posts || []).filter(p => (!args.channel || p.channel === args.channel) && (!args.status || p.status === args.status));
-          return { count: list.length, posts: list.map(p => ({ id: p.id, title: p.title, channel: p.channel, status: p.status, scheduledDate: p.scheduledDate, scheduledTime: p.scheduledTime })) };
-        }
-      },
-      {
-        name: "get_calendar_summary",
-        title: "Redaktionskalender-Übersicht",
-        description: "Liefert Kennzahlen zu geplanten Beiträgen nach Status und Kanal.",
-        inputSchema: { type: "object", properties: {} },
-        annotations: { readOnlyHint: true, consequentialHint: false },
-        execute: async () => {
-          const byStatus = {}, byChannel = {};
-          for (const p of (state.posts || [])) {
-            byStatus[p.status || "entwurf"] = (byStatus[p.status || "entwurf"] || 0) + 1;
-            byChannel[p.channel || "allgemein"] = (byChannel[p.channel || "allgemein"] || 0) + 1;
-          }
-          return { totalPosts: (state.posts || []).length, byStatus, byChannel };
-        }
-      },
-      {
-        name: "create_draft_post",
-        title: "Entwurfs-Beitrag anlegen",
-        description: "Erstellt einen neuen lokalen Social-Media-Entwurf im RedaktionsPlaner.",
-        inputSchema: { type: "object", required: ["title", "content"], properties: { title: { type: "string" }, content: { type: "string" }, channel: { type: "string" }, scheduledDate: { type: "string" } } },
-        annotations: { readOnlyHint: false, consequentialHint: true },
-        execute: async (args = {}) => {
-          const id = "p_mcp_" + Date.now();
-          const post = { id, title: String(args.title || "Neuer Entwurf").slice(0, 180), content: String(args.content || "").slice(0, 5000), channel: String(args.channel || "business"), status: "entwurf", scheduledDate: String(args.scheduledDate || new Date().toISOString().slice(0, 10)), scheduledTime: "09:00", campaign: "WebMCP", tags: [], mediaIds: [], comments: [], updatedAt: Date.now() };
-          state.posts = Array.isArray(state.posts) ? [post, ...state.posts] : [post];
-          if (typeof commit === "function") commit("WebMCP-Entwurf erstellt");
-          else if (typeof saveState === "function") saveState();
-          if (typeof renderAll === "function") renderAll();
-          return { created: true, post: { id: post.id, title: post.title, channel: post.channel, status: post.status } };
-        }
-      }
-    ];
-    try {
-      Object.defineProperty(window, "__WEBMCP_TOOLS__", {
-        value: Object.freeze(tools.map(t => Object.freeze({
-          app: "social-media-planner",
-          name: t.name,
-          title: t.title,
-          description: t.description,
-          inputSchema: t.inputSchema,
-          annotations: t.annotations
-        }))),
-        writable: false,
-        configurable: true
-      });
-    } catch (_) {}
-    for (const t of tools) {
+
+  // Nur Zähler. Keine fremden Eingaben in gespeicherten Inhalten suchen.
+  (() => {
+    const register=(name,description,execute,schema={},readOnlyHint=true)=>{
+      const inputSchema={type:'object',properties:schema,additionalProperties:false,required:Object.keys(schema)};
+      const props={description,inputSchema,annotations:{readOnlyHint}};
       try {
-        if (typeof window !== "undefined" && window.toolManager && typeof window.toolManager.registerTool === "function") {
-          window.toolManager.registerTool({
-            name: t.name,
-            naturalLanguageProperties: {
-              title: t.title,
-              description: t.description,
-              inputSchema: t.inputSchema,
-              annotations: t.annotations
-            },
-            execute: t.execute
-          });
-        }
-      } catch (_) {}
-      try {
-        if (typeof document !== "undefined" && document.modelContext && typeof document.modelContext.registerTool === "function") {
-          document.modelContext.registerTool({
-            name: t.name,
-            description: t.description,
-            inputSchema: t.inputSchema,
-            annotations: t.annotations,
-            execute: t.execute
-          });
-        }
-      } catch (_) {}
-    }
+        const registered=typeof window.toolManager?.registerTool==='function'
+          ? window.toolManager.registerTool({name,naturalLanguageProperties:{...props,title:description},execute})
+          : document.modelContext?.registerTool?.({name,...props,execute});
+        Promise.resolve(registered).catch(()=>console.warn('Werkzeug nicht verfügbar',name))
+      } catch {console.warn('Werkzeug nicht verfügbar',name)}
+    };
+    register('get_calendar_summary','Beiträge und Freigaben zählen',async(input={})=>{return {posts:state.posts.length,approved:state.posts.filter(p=>p.status==="approved").length}});
+    register('create_draft_post','Neuen Beitrag vorbereiten',async()=>{if(!confirm('WebMCP · Neuen Beitrag vorbereiten?'))return {requested:false};openPostInComposer(null);return {requested:true}}, {},false);
   })();
 
+
 })();
+</script>
+<script>
+  // Native Schaltflächen sowie per Tastatur erreichbare dynamische Zeilen
+  (() => {
+    const prepare = root => {
+      for (const el of root.querySelectorAll('button[title],.col-item,.doc-item,.deal-card,.task-card,.ev-chip,.post-chip,.note-item,.field-item,[draggable=true],.lib-item')) {
+        if(el.matches('button')){if(!el.getAttribute('aria-label') && el.textContent.trim().length<3) el.setAttribute('aria-label',el.title)}
+        else if(!el.hasAttribute('tabindex')){el.tabIndex=0;el.dataset.keyClick='';}
+      }
+    };
+    prepare(document);
+    new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))prepare(document)}).observe(document.body,{subtree:true,childList:true});
+    document.addEventListener('keydown',e=>{
+      if(e.target.matches('[data-key-click]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
+    });
+    let last;
+    document.addEventListener('click',e=>{if(!e.target.closest('dialog')) last=e.target.closest('button,[tabindex]')},true);
+    document.addEventListener('close',e=>{if(!document.querySelector('dialog[open]')&&last?.isConnected)last.focus()},true);
+  })();
 </script>
 </body>
 </html>
