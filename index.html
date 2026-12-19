@@ -519,16 +519,33 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       return raw ? JSON.parse(raw) : null;
     } catch (e) { return null; }
   }
+    let writeFailed=false;
+    function writeResult(ok){
+      writeFailed=!ok;
+      let el=document.getElementById("writeProblem");
+      if(ok){el?.remove();return true}
+      const status=document.getElementById("saveStatus");
+      if(status){status.className="pill";status.textContent="Nicht gespeichert"}
+      if(!el){
+        el=document.createElement("div");el.id="writeProblem";el.setAttribute("role","alert");
+        el.style.cssText="padding:10px 16px;background:#711c3b;color:white;overflow-wrap:anywhere";
+        el.textContent="Speichern fehlgeschlagen. Diesen Tab offen lassen und die Daten vor dem Schließen sichern.";
+        document.body.prepend(el)
+      }
+      return false
+    }
+    window.addEventListener("beforeunload",e=>{if(writeFailed){e.preventDefault();e.returnValue=""}});
   async function saveState(st) {
     st.savedAt=Math.max(Date.now(),(st.savedAt||0)+1);let mirrored=false;
     try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...st, media: st.media }));mirrored=true; } catch (e) {}
-    if(!idb&&!mirrored)toast("Speichern nicht möglich. Jetzt JSON exportieren.");
+    if(!idb)writeResult(mirrored);
     if (idb) {
       try {
         const tx = idb.transaction("kv", "readwrite");
         tx.objectStore("kv").put(st, "state");
-        tx.onabort=()=>{if(!mirrored)toast("Nicht gespeichert. Jetzt JSON exportieren.")};
-      } catch (e) {}
+        tx.oncomplete=()=>writeResult(true);
+        tx.onabort=()=>writeResult(mirrored);
+      } catch {writeResult(mirrored)}
     }
   }
 
@@ -1160,6 +1177,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     r.readAsText(f);
   };
   $("#btn-reset-demo").onclick = () => {
+    if(!confirm("Beiträge und Medien durch Beispiele ersetzen?"))return;
     commit(() => { state = makeDemoState(); });
     toast("Beispieldaten wiederhergestellt");
   };
