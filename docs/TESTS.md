@@ -70,3 +70,7 @@ Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tes
 Die Tagesliste folgt dem lokal angezeigten Tag. Die Monatsnavigation bleibt auch am Monatsende im gewählten Folgemonat. Heute setzt zusätzlich die Tagesauswahl zurück.
 
 Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tests/verify.cjs im Projektordner ausführen. Die Prüfung verwendet eine temporäre Kopie mit lokalem Testzugriff, getrennte Browserkontexte und synthetische Daten. Die WebMCP-Profile werden durch Testdoubles bereitgestellt. Der Chromium-Test koppelt zwei isolierte Browserkontexte per WebRTC ohne externe ICE-Server. Die Prüfung ersetzt keine Abnahme auf physischen Geräten.
+
+## Gespeicherte Beiträge in weiteren Dateitabs anzeigen
+
+Eine neue Fassung erreicht die Pipeline im zweiten Fenster und den JSON-Export. Der Abgleich benutzt die vorhandenen Beiträge und ihre Historie. Bilder werden nicht als neue Nachrichten verteilt. Beide Browser öffnen die App direkt als Datei und an einem vollständig lokal abgefangenen gemeinsamen HTTPS-Ursprung.
