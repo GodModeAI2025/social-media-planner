@@ -208,7 +208,43 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     summary{cursor:pointer;min-height:44px;padding-block:10px}
     @media(pointer:coarse),(max-width:620px){button:not([data-fid]){min-height:44px}}
 .k-card-meta .pill{color:var(--ink)!important;background:var(--pale)!important}
-  </style>
+  .day-pick,#dayList{display:none}
+.cal-add{opacity:1;min-width:30px;min-height:30px}
+@media(min-width:1071px) and (max-width:1550px){
+ header.topbar{gap:7px;padding:8px 12px}
+ header.topbar .nav{gap:1px;flex-wrap:nowrap}
+ header.topbar .nav button{padding:7px;font-size:13px;line-height:1.2}
+ header.topbar .actions{gap:4px}
+ header.topbar .actions .btn{padding-inline:9px}
+}
+@media screen and (max-width:750px){
+ header.topbar{gap:6px;padding:8px}
+ header.topbar .nav{gap:0;grid-template-columns:repeat(6,1fr)}
+ header.topbar .nav button{grid-column:span 2;font-size:12px;padding:4px}
+ header.topbar .nav button:nth-child(-n+2){grid-column:span 3}
+ .topbar .actions{gap:4px;display:grid;grid-template-columns:44px 44px auto 1fr;width:100%}
+ .topbar .actions .btn{font-size:12px;white-space:normal;line-height:1.2;padding:4px}
+ #view-calendar .toolbar{display:grid;gap:8px}
+ #view-calendar .toolbar-group{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #view-calendar .toolbar-group:first-child{grid-template-columns:1fr 1fr 1fr}
+ #cal-label{grid-column:1/-1;grid-row:1}
+ #view-calendar .toolbar-group>*{min-width:0!important;padding-inline:4px}
+ #view-calendar select{width:100%;font-size:13px;min-height:44px}
+ .main:has(#view-calendar.active){padding:10px 6px}
+ .cal-grid{min-width:0}
+ .cal-head{padding:6px 0}
+ .cal-cell{min-height:0;padding:0}
+ .cal-date,.cal-cell .cal-item{display:none}
+ .day-pick{display:block;position:relative;width:100%;height:44px;padding:0;border:none;background:none;color:inherit;font-weight:600}
+ .other .day-pick{color:var(--sub)}
+ .day-pick[aria-pressed=true]{background:var(--brand);color:var(--surface)}
+ .day-pick span{position:absolute;bottom:1px;left:0;right:0;font-size:10px;color:inherit}
+ .day-pick:focus-visible{outline-offset:-3px!important}
+ #dayList{display:grid;padding:12px;gap:8px;background:var(--surface);border-radius:12px;margin:12px 0}
+ #dayList h2{margin:0;font-size:17px}
+ #dayList button{white-space:normal;text-align:left;overflow-wrap:anywhere;min-width:0;display:block}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -256,7 +292,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         </select>
       </div>
     </div>
-    <div id="cal-container" tabindex="0" role="region" aria-label="Redaktionskalender, horizontal scrollbar"></div>
+    <div id="cal-container" tabindex="0" role="region" aria-label="Redaktionskalender · Tag für Details wählen"></div>
   </section>
 
   <section id="view-composer" class="view">
@@ -446,10 +482,11 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     </div>
 
     <div style="border-top:1px solid var(--edge);padding-top:12px">
-      <strong style="font-size:13.5px">Schicht 3: URL-Hash-Snapshot teilen</strong>
+      <strong style="font-size:13.5px">Texte und Planungsdaten per Link teilen</strong>
       <div style="display:flex;gap:8px;margin-top:8px">
-        <button class="btn" id="btn-share-url">Komprimierten Teilen-Link erzeugen &amp; kopieren</button>
+        <button class="btn" id="btn-share-url">Link ohne Bilddateien kopieren</button>
       </div>
+      <p>Wer den Link hat, kann Beitragstexte, Kommentare, Verlauf und Hashtag-Gruppen lesen. Bilder sind nur in der JSON-Sicherung enthalten.</p>
       <input type="text" id="share-url-out" aria-label="Freigabelink" readonly class="mono" style="width:100%;margin-top:6px" placeholder="Link erscheint hier …">
     </div>
   </div>
@@ -650,11 +687,23 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     }
     window.addEventListener("beforeunload",e=>{if(writeFailed){e.preventDefault();e.returnValue=""}});
   const writerId=uid();
+  let pendingWrites=0;
+  const syncStatus=document.createElement("small");
+  syncStatus.setAttribute("role","status");syncStatus.id="localStatus";
+  $(".brand small").replaceWith(syncStatus);syncStatus.textContent="Lokaler Redaktionskalender";
+  function saved(ok){
+    pendingWrites--;
+    writeResult(ok);
+    syncStatus.textContent=pendingWrites?"Speichere …":ok?"Lokal gespeichert":"Nicht gespeichert"
+  }
+  window.addEventListener("beforeunload",e=>{if(pendingWrites){e.preventDefault();e.returnValue=""}});
+
   function saveState(st){
     const mirror=value=>{
       try{localStorage.setItem(STORE_KEY,JSON.stringify(value));return true}catch{return false}
     };
-    if(!idb){writeResult(mirror(st));return}
+    pendingWrites++;syncStatus.textContent="Speichere …";
+    if(!idb){saved(mirror(st));return}
     let snapshot;
     try{
       const tx=idb.transaction("kv","readwrite"),store=tx.objectStore("kv");
@@ -664,9 +713,9 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         snapshot=structuredClone({...state,writer:writerId,savedAt:Math.max(Date.now(),(latest?.savedAt||0)+1)});
         store.put(snapshot,"state")
       };
-      tx.oncomplete=()=>{mirror(snapshot);writeResult(true)};
-      tx.onabort=()=>writeResult(mirror(st))
-    }catch{writeResult(mirror(st))}
+      tx.oncomplete=()=>{mirror(snapshot);saved(true)};
+      tx.onabort=()=>saved(mirror(st))
+    }catch{saved(mirror(st))}
   }
 
   function makeDemoState() {
@@ -815,6 +864,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   }
   $$(".nav button").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
 
+  let selectedDay="";
   function renderCalendar() {
     const mode = $("#cal-mode").value;
     const chFilter = $("#cal-filter-channel").value;
@@ -853,17 +903,37 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       const ds = isoDate(dt);
       const dayPosts = posts.filter(p => p.scheduledDate === ds).sort((a,b) => (a.scheduledTime||"").localeCompare(b.scheduledTime||""));
       parts.push('<div class="cal-cell ' + (cell.other ? "other " : "") + (ds === todayStr ? "today" : "") + '" data-date="' + ds + '">');
-      parts.push('<div class="cal-date"><span>' + dt.getDate() + '.' + (dt.getMonth()+1) + '.</span><button class="cal-add" data-add-date="' + ds + '" title="Beitrag planen">+</button></div>');
+      parts.push('<button class="day-pick" data-pick="'+ds+'" aria-label="'+dt.toLocaleDateString("de-DE",{dateStyle:"full"})+' · '+dayPosts.length+(dayPosts.length===1?' Beitrag':' Beiträge')+'">'+dt.getDate()+(dayPosts.length?'<span>●</span>':'')+'</button>');
+      parts.push('<div class="cal-date"><span>' + dt.getDate() + '.' + (dt.getMonth()+1) + '.</span><button class="cal-add" data-add-date="' + ds + '" aria-label="Beitrag planen · ' + dt.toLocaleDateString("de-DE") + '">+</button></div>');
       dayPosts.forEach(p => {
         const ch = CHANNELS[p.channel] || CHANNELS.business;
-        parts.push('<div class="cal-item" draggable="true" data-post-id="' + esc(p.id) + '" style="border-left-color:' + ch.color + '"><strong>' + esc(p.title) + '</strong><span>' + esc(p.scheduledTime || "") + ' · ' + esc(ch.name) + '</span></div>');
+        parts.push('<div class="cal-item" draggable="true" role="button" aria-label="Beitrag bearbeiten · '+esc(p.title)+' · '+esc(ch.name)+' · '+esc(p.scheduledDate||"Ohne Datum")+'" data-post-id="' + esc(p.id) + '" style="border-left-color:' + ch.color + '"><strong>' + esc(p.title) + '</strong><span>' + esc(p.scheduledTime || "") + ' · ' + esc(ch.name) + '</span></div>');
       });
       parts.push('</div>');
     });
     parts.push('</div>');
-    $("#cal-container").innerHTML = parts.join("");
+    $("#cal-container").innerHTML=parts.join("")+'<section id="dayList" tabindex="-1" aria-live="polite"></section>';
+    const list=$("#dayList");
+    const showDay=(date,focus=false)=>{
+      selectedDay=date;
+      for(const b of $$("[data-pick]"))b.setAttribute("aria-pressed",String(b.dataset.pick===date));
+      const rows=posts.filter(p=>p.scheduledDate===date).sort((a,b)=>(a.scheduledTime||"").localeCompare(b.scheduledTime||""));
+      const day=new Date(date+"T12:00:00").toLocaleDateString("de-DE",{dateStyle:"long"});
+      list.innerHTML='<h2>'+day+'</h2><button class="btn" data-add-date="'+date+'">Beitrag für diesen Tag anlegen</button>';
+      list.querySelector("button").onclick=()=>openPostInComposer(null,date);
+      if(!rows.length)list.insertAdjacentHTML("beforeend","<p>Keine Beiträge für diese Auswahl.</p>");
+      for(const row of rows){
+        const b=document.createElement("button");b.className="btn";b.dataset.dayPost=row.id;
+        b.textContent=(row.scheduledTime||"Ohne Uhrzeit")+" · "+(CHANNELS[row.channel]?.name||"")+" · "+row.title;
+        b.setAttribute("aria-label","Beitrag bearbeiten · "+b.textContent);
+        b.onclick=()=>openPostInComposer(row.id);list.append(b)
+      }
+      if(focus){list.focus();list.scrollIntoView({block:"nearest"})}
+    };
+    for(const b of $$("[data-pick]"))b.onclick=()=>showDay(b.dataset.pick,true);
+    showDay(cells.some(x=>isoDate(x.dt)===selectedDay)?selectedDay:isoDate(calCursor));
 
-    $$("[data-add-date]").forEach(btn => btn.addEventListener("click", e => {
+    $$(".cal-date [data-add-date]").forEach(btn => btn.addEventListener("click", e => {
       e.stopPropagation();
       openPostInComposer(null, btn.dataset.addDate);
     }));
@@ -910,6 +980,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     updateComposerPreview();
     renderComments();
     switchView("composer");
+    $("#f-title").focus();
     savedComposer=composerContent();
   }
 
@@ -988,7 +1059,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       return '<div class="k-col" data-status="' + st.id + '"><div class="k-head"><span>' + st.label + '</span><span class="k-count">' + items.length + '</span></div>' +
         items.map(p => {
           const ch = CHANNELS[p.channel] || CHANNELS.business;
-          return '<div class="k-card" draggable="true" data-post-id="' + esc(p.id) + '">' +
+          return '<div class="k-card" draggable="true" role="button" aria-label="Beitrag bearbeiten · '+esc(p.title)+' · '+esc(ch.name)+' · '+esc(p.scheduledDate||"Ohne Datum")+'" data-post-id="' + esc(p.id) + '">' +
             '<div class="k-card-title">' + esc(p.title) + '</div>' +
             '<div class="k-card-meta"><span class="pill" style="background:' + ch.color + '18;color:' + ch.color + '">' + esc(ch.name) + '</span><span>' + esc(p.scheduledDate || "—") + '</span></div>' +
             (p.campaign ? '<div style="font-size:11.5px;color:var(--sub)">Kampagne: ' + esc(p.campaign) + '</div>' : '') +
@@ -1025,7 +1096,9 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     } else {
       mg.innerHTML = state.media.map(m => '<div class="media-card"><img src="' + esc(m.dataUrl) + '" alt="' + esc(m.name) + '"><div class="m-info"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span><button class="btn sm danger" data-del-media="' + esc(m.id) + '" aria-label="Bild löschen · '+esc(m.name)+'">Bild löschen</button></div></div>').join("");
       $$("[data-del-media]").forEach(b => b.addEventListener("click", () => {
-        if(state.posts.some(p=>p.mediaId===b.dataset.delMedia))return toast("Bild wird noch verwendet");
+        if(state.posts.some(p=>p.mediaId===b.dataset.delMedia||
+          p.history?.some(h=>h.mediaId===b.dataset.delMedia)||
+          p.changes?.some(h=>h.key==="mediaId"&&h.value===b.dataset.delMedia)))return toast("Bild wird in einem Beitrag oder einer früheren Fassung verwendet");
         const image=state.media.find(x=>x.id===b.dataset.delMedia);
         if(!image||!confirm("Bild „"+image.name+"“ aus der Mediathek löschen?"))return;
         commit(s => { s.media = s.media.filter(x => x.id !== b.dataset.delMedia); });
@@ -1259,7 +1332,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   $("#comp-upload").onchange = e => { if (e.target.files.length) handleImageUpload(e.target.files, true); };
   $("#lib-upload").onchange = e => { if (e.target.files.length) handleImageUpload(e.target.files, false); };
 
-  $("#comp-save").onclick = () => {
+  function saveComposer(){
     if(editingId&&!state.posts.some(x=>x.id===editingId)){
       if(!confirm("Beitrag wurde gelöscht. Aktuellen Entwurf als neuen Beitrag sichern?"))return;
       editingId=null;$("#f-status").value="entwurf"
@@ -1288,9 +1361,11 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     savedComposer=composerContent();openPostInComposer(editingId);
     $("#comp-delete").style.display = "";
     toast(current.status!==data.status?"Fassung gespeichert · erneute Prüfung erforderlich":"Beitrag gespeichert");
+    return true;
   };
+  $("#comp-save").onclick=saveComposer;
   $("#variants").onclick=()=>{
-    $("#comp-save").click();
+    if(!saveComposer())return;
     commit(s=>{
       const p=s.posts.find(x=>x.id===editingId);p.family??=p.id;
       for(const channel of Object.keys(CHANNELS))if(!s.posts.some(x=>x.family===p.family&&x.channel===channel))s.posts.push({...p,changes:[],id:uid(),channel,status:"entwurf",comments:[],history:[],approval:null})
@@ -1307,7 +1382,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   $("#btn-add-comment").onclick = () => {
     const txt = $("#comment-input").value.trim();
     if (!txt){$("#comment-input").focus();return toast("Bitte einen Kommentar eingeben.")}
-    if (!editingId) $("#comp-save").click();
+    if ((!editingId||!state.posts.some(x=>x.id===editingId))&&!saveComposer())return;
     const author = $("#c-name").value.trim() || "Team";
     commit(s => {
       const p = s.posts.find(x => x.id === editingId);
@@ -1558,9 +1633,13 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     if (location.hash.startsWith("#snap=")) {
       try {
         const snap = await decodeSnapshot(decodeURIComponent(location.hash.slice(6)));
-        const n = mergeStates(snap);
-        toast("URL-Snapshot geladen (" + n + " Einträge)");
-      } catch (e) {}
+        if(!Array.isArray(snap?.posts)||snap.posts.some(p=>typeof p?.id!=="string"||typeof p.title!=="string"||typeof p.content!=="string"))throw Error();
+        if(confirm("Dieser Link enthält "+snap.posts.length+" Beiträge mit Text und Planungsdaten ohne Bilddateien. Mit dem lokalen Bestand zusammenführen?")){
+          const n=mergeStates({...snap,media:[],removals:[]});
+          toast(n+" Änderungen aus dem Textlink übernommen · Bilddateien fehlen")
+        }
+        history.replaceState(null,"",location.href.split("#")[0])
+      } catch (e) {toast("Ungültiger Beitragslink")}
     }
     renderAll();
     joinBroadcastRoom();
@@ -1615,7 +1694,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     prepare(document);
     new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))prepare(document)}).observe(document.body,{subtree:true,childList:true});
     document.addEventListener('keydown',e=>{
-      if(e.target.matches('[data-key-click]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
+      if(!e.repeat&&!e.defaultPrevented&&e.target.matches('[data-key-click]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
     });
     let last;
     document.addEventListener('click',e=>{if(!e.target.closest('dialog')) last=e.target.closest('button,[tabindex]')},true);
