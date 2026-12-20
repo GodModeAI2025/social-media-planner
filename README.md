@@ -12,6 +12,8 @@ Der Beitragseditor gleicht Änderungen feldweise ab und verwirft veraltete Freig
 
 Auch frühere Beitragsfassungen schützen ihre Bilder. Teilen-Links übertragen Texte und Planungsdaten ohne Bilddateien und erfordern vor dem Zusammenführen eine Bestätigung. Der mobile Kalender zeigt alle sieben Wochentage mit einer Tagesliste zum Öffnen und Anlegen.
 
+Die Tagesliste folgt dem lokal angezeigten Tag. Die Monatsnavigation bleibt auch am Monatsende im gewählten Folgemonat. Heute setzt zusätzlich die Tagesauswahl zurück.
+
 ## Lokal öffnen
 
 Die Datei `index.html` herunterladen und direkt in einem aktuellen Browser öffnen. Für den Start wird kein Server benötigt. Die Browserdaten hängen vom Profil und vom Speicherort ab. Dateistart und Website können getrennte Bestände haben. Vor einem Browserwechsel wichtige Daten separat sichern.

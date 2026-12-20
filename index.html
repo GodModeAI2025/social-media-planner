@@ -520,7 +520,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   const $$ = s => Array.from(document.querySelectorAll(s));
   const uid = () => "id_" + Math.random().toString(36).slice(2, 9) + "_" + Date.now().toString(36);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-  const isoDate = d => d.toISOString().slice(0, 10);
+  const isoDate=d=>new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 
   function toast(msg) {
       const dialog=document.querySelector("dialog[open]");
@@ -1320,10 +1320,21 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     return JSON.parse(new TextDecoder().decode(bytes));
   }
 
-  $("#cal-prev").onclick = () => { if ($("#cal-mode").value === "month") calCursor.setMonth(calCursor.getMonth() - 1); else calCursor.setDate(calCursor.getDate() - 7); renderCalendar(); };
-  $("#cal-next").onclick = () => { if ($("#cal-mode").value === "month") calCursor.setMonth(calCursor.getMonth() + 1); else calCursor.setDate(calCursor.getDate() + 7); renderCalendar(); };
-  $("#cal-today").onclick = () => { calCursor = new Date(); renderCalendar(); };
-  $("#cal-mode").onchange = renderCalendar;
+  function calendarStep(direction){
+    if($("#cal-mode").value==="month"){
+      const day=calCursor.getDate();
+      calCursor.setDate(1);calCursor.setMonth(calCursor.getMonth()+direction);
+      calCursor.setDate(Math.min(day,new Date(calCursor.getFullYear(),calCursor.getMonth()+1,0).getDate()))
+    }else calCursor.setDate(calCursor.getDate()+direction*7);
+    selectedDay=isoDate(calCursor);renderCalendar()
+  }
+  $("#cal-prev").onclick=()=>calendarStep(-1);
+  $("#cal-next").onclick=()=>calendarStep(1);
+  $("#cal-today").onclick=()=>{calCursor=new Date();selectedDay=isoDate(calCursor);renderCalendar()};
+  $("#cal-mode").onchange=()=>{
+    if(selectedDay)calCursor=new Date(selectedDay+"T12:00:00");
+    renderCalendar()
+  };
   $("#cal-filter-channel").onchange = renderCalendar;
 
   $("#btn-new-post").onclick = () => openPostInComposer(null);

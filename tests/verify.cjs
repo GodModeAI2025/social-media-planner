@@ -56,6 +56,18 @@ async function main(engine){
   await visitor.context().close();await leader.context().close()
  }
  const p=await page(),click=s=>p.locator(s).click(),fill=(s,v)=>p.locator(s).fill(v),val=s=>p.inputValue(s),txt=s=>p.locator(s).textContent()
+ const localDay=await page()
+ await localDay.clock.setFixedTime(new Date('2027-01-01T00:01:00+01:00'))
+ await localDay.setViewportSize({width:320,height:820})
+ await localDay.click('#cal-today')
+ assert.equal(await localDay.locator('.today').getAttribute('data-date'),'2027-01-01')
+ assert.equal(await localDay.locator('.today .day-pick').innerText().then(s=>parseInt(s)) ,1)
+ await localDay.click('[data-pick="2027-01-31"]')
+ await localDay.click('#cal-next')
+ assert.equal(await localDay.innerText('#cal-label'),'Februar 2027')
+ await localDay.click('#cal-today');await localDay.click('#dayList [data-add-date]')
+ assert.equal(await localDay.inputValue('#f-date'),'2027-01-01')
+ await localDay.context().close()
  for(const width of [320,390,768,1280]){
   await p.setViewportSize({width,height:860});await p.emulateMedia({colorScheme:width%3?'dark':'light'})
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Breite '+width)
