@@ -9,9 +9,9 @@
 <title>RedaktionsPlaner · Social-Media- &amp; Content-Verwalter</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="RedaktionsPlaner · Social-Media- &amp; Content-Verwalter">
-<meta property="og:description" content="RedaktionsPlaner: Social-Media- und Content-Planung mit Kalender, Composer und Kanban als eigenständige HTML-App.">
+<meta property="og:description" content="Plane Beiträge für vier Kanäle. Für jeden Kanal kannst du Text und Bild anpassen und die Fassung freigeben. Die App veröffentlicht keine Beiträge.">
 <meta property="og:url" content="https://godmodeai2025.github.io/social-media-planner/">
-<meta name="description" content="RedaktionsPlaner: Social-Media- und Content-Planung mit Kalender, Composer und Kanban als eigenständige HTML-App.">
+<meta name="description" content="Plane Beiträge für vier Kanäle. Für jeden Kanal kannst du Text und Bild anpassen und die Fassung freigeben. Die App veröffentlicht keine Beiträge.">
 <meta property="og:image" content="https://godmodeai2025.github.io/social-media-planner/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -264,6 +264,12 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       header.topbar .nav button { overflow-wrap: normal; min-width: min-content; flex: auto; }
     }
 
+    .topbar .feature-note {
+      display: block; color: var(--sub); margin-block-start: 2px;
+      font-size: .82rem; font-weight: 500; line-height: 1.3; letter-spacing: normal;
+      white-space: normal; text-wrap: balance; overflow-wrap: anywhere;
+    }
+
     /* Browser testen */
     .topbar .check-browser, #browserCheck button {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -350,7 +356,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     <div class="brand-mark" aria-hidden="true">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
     </div>
-    <div>RedaktionsPlaner<small>Social-Media- &amp; Content-Suite</small></div>
+    <div>RedaktionsPlaner<span class="feature-note">Vier Kanäle mit Freigabe</span><small>Lokaler Redaktionskalender</small></div>
     <button type="button" class="check-browser" id="testBrowser" aria-haspopup="dialog" aria-controls="browserCheck" hidden>
       <svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="14" rx="3"/><path d="M5.5 11H8l2-4 3.3 7 2.1-4H18M8 21h8m-4-3v3"/></svg><span>Browser testen</span>
     </button>
