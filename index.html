@@ -115,7 +115,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
 .dlg-foot{padding:12px 20px;border-top:1px solid var(--edge);display:flex;justify-content:flex-end;gap:8px}
 .comment{background:var(--bg);border:1px solid var(--edge);border-radius:9px;padding:9px 11px;font-size:13px}
 .comment-meta{font-size:11px;color:var(--sub);margin-bottom:3px}
-.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:100}
+.toast{max-width:calc(100vw - 40px);line-height:1.45;overflow-wrap:anywhere;position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:100}
 .toast.show{opacity:1;transform:translateY(0)}
 .mono{font-family:var(--mono);font-size:12px}
 @media (max-width:960px){.grid-2,.grid-4,.counter-bar{grid-template-columns:1fr}.cal-cell{min-height:84px}}
@@ -244,7 +244,8 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
  #dayList h2{margin:0;font-size:17px}
  #dayList button{white-space:normal;text-align:left;overflow-wrap:anywhere;min-width:0;display:block}
 }
-</style>
+#btn-undo,#btn-redo{min-width:44px;min-height:44px;padding:8px;display:inline-grid;place-items:center}
+  </style>
 </head>
 <body>
 <header class="topbar">
@@ -262,8 +263,8 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     <button data-view="analytics">Auswertung und Export</button>
   </nav>
   <div class="actions">
-    <button class="btn sm" id="btn-undo" title="Rückgängig">↶</button>
-    <button class="btn sm" id="btn-redo" title="Wiederholen">↷</button>
+    <button class="btn sm" id="btn-undo" title="Rückgängig" aria-label="Rückgängig"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 3 11l6 6M4 11h9a8 8 0 0 1 8 8"/></svg></button>
+    <button class="btn sm" id="btn-redo" title="Wiederholen" aria-label="Wiederholen"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l6 6-6 6m5-6h-9a8 8 0 0 0-8 8"/></svg></button>
     <button class="btn" id="btn-collab"><span class="dot" id="collab-dot" style="background:#999"></span>Zusammenarbeiten</button>
     <button class="btn primary" id="btn-new-post">+ Neuer Beitrag</button>
   </div>
@@ -495,7 +496,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   </div>
 </dialog>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 (() => {
@@ -536,7 +537,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    toast._t = setTimeout(() => el.classList.remove("show"), msg.length>40?6500:2600);
   }
 
   const DB_NAME = "redaktionsplaner_db_v1";
@@ -810,6 +811,19 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       content:p.content,mediaId:p.mediaId,versionId:p.versionId,approval:p.approval?{...p.approval}:null}
   }
   const historyOf=p=>Array.isArray(p?.history)?p.history.filter(h=>h&&typeof h==="object"):[];
+  function needsReview(post,status){
+    return ["geplant","veroeffentlicht"].includes(status)&&
+      (!post.scheduledDate||!post.scheduledTime||!post.approval&&post.status!==status)
+  }
+  function statusFeedback(post,requested,previous){
+    if(post.status==="review"&&post.status!==requested){
+      const what=previous==="review"?"Bleibt im Review.":"In den Review verschoben.";
+      const date=post.scheduledDate&&post.scheduledTime?"":" Datum und Uhrzeit festlegen.";
+      return what+date+" Freigabe für diese Fassung erforderlich."
+    }
+    const label=STATUSES.find(s=>s.id===post.status)?.label;
+    return post.status===previous?"Status unverändert · "+label:"Neuer Status · "+label
+  }
   function commit(mutator, broadcast,source,forced) {
     if (broadcast === undefined) broadcast = true;
     undoStack.push(snapshotClone(state));
@@ -831,7 +845,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         p.approval={revision:p.revision||0,versionId:p.versionId,at:Date.now()}
       }
       if(p.status==="review"||p.status==="entwurf")delete p.approval;
-      if(["geplant","veroeffentlicht"].includes(p.status)&&(!p.scheduledDate||!p.scheduledTime||!p.approval&&prev?.status!==p.status)){p.status="review";toast("Vor der Planung Termin setzen und Fassung freigeben")}
+      if(needsReview({...p,status:prev?.status},p.status))p.status="review";
       if(changed||p.campaign!==prev?.campaign||p.status!==prev?.status||prev?.scheduledDate!==p.scheduledDate||prev?.scheduledTime!==p.scheduledTime){
         p.history=historyOf(prev);
         if(prev&&!p.history.at(-1)?.id)p.history.push(edition(prev));
@@ -1110,11 +1124,12 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         const id = e.dataTransfer.getData("text/plain");
         const newSt = col.dataset.status;
         if (id && newSt) {
-          commit(s => {
-            const p = s.posts.find(x => x.id === id);
-            if (p) { p.status = newSt; p.updatedAt = Date.now(); }
-          });
-          toast("Status geändert");
+          const post=state.posts.find(x=>x.id===id);
+          if(!post)return toast("Beitrag nicht mehr vorhanden.");
+          const previous=post.status;
+          const target=needsReview(post,newSt)?"review":newSt;
+          if(previous!==target)commit(()=>{post.status=target});
+          toast(statusFeedback(post,newSt,previous));
         }
       });
     });
@@ -1312,7 +1327,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     if ("BroadcastChannel" in window) {
       bc = new BroadcastChannel("redaktionsplaner_" + room);
       bc.onmessage = e => handleCollabMessage(e.data);
-      setCollabStatus("Verbunden mit lokalem Raum „" + room + "“ (BroadcastChannel aktiv).", true);
+      setCollabStatus("Lokaler Raum „" + room + "“ · Bereit für Tabs im selben Browser.", true);
       collabBroadcast({ type: "SYNC_STATE", payload: state });
     } else {
       setCollabStatus("BroadcastChannel in diesem Browser nicht verfügbar.", false);
@@ -1320,9 +1335,8 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
   }
   function setupDC(channel) {
     dc = channel;
-    dc.onopen = () => { setCollabStatus("Direktverbindung aktiv", true); collabBroadcast({ type: "SYNC_STATE", payload: state }); };
+    dc.onopen = () => { if(dc===channel)collabBroadcast({ type: "SYNC_STATE", payload: state }); };
     bindReceiver(dc);
-    dc.onclose = () => setCollabStatus("WebRTC-Verbindung getrennt.", false);
   }
   async function encodeSnapshot(obj) {
     const slim = { schemaVersion: 1, posts: obj.posts, hashtagSets: obj.hashtagSets, media: [] };
@@ -1387,6 +1401,19 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       scheduledTime: $("#f-time").value, content: $("#f-content").value,
       mediaId: $("#f-media").value, updatedAt: Date.now()
     };
+    const previous=state.posts.find(x=>x.id===editingId);
+    if(previous&&openedRecord){
+      const changes=changedValues(data,openedRecord,previous);
+      const status=changes.status??previous.status;
+      if(previous.status==="review"&&needsReview(previous,status)&&
+        !Object.keys(revisionLabels).some(k=>k in changes)){
+        $("#f-status").value=previous.status;
+        updateComposerPreview();
+        savedComposer=composerContent();
+        toast(statusFeedback(previous,status,previous.status));
+        return true
+      }
+    }
     commit(s => {
       if (editingId) {
         const idx = s.posts.findIndex(x => x.id === editingId);
@@ -1403,7 +1430,8 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
     const current=state.posts.find(x=>x.id===editingId);
     savedComposer=composerContent();openPostInComposer(editingId);
     $("#comp-delete").style.display = "";
-    toast(current.status!==data.status?"Fassung gespeichert · erneute Prüfung erforderlich":"Beitrag gespeichert");
+    toast(current.status!==data.status||current.status!==previous?.status
+      ?"Beitrag gespeichert. "+statusFeedback(current,data.status,previous?.status):"Beitrag gespeichert");
     return true;
   };
   $("#comp-save").onclick=saveComposer;
@@ -1486,8 +1514,8 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       const create=field("rtc-offer"),respond=field("rtc-answer"),accept=field("rtc-accept");
       const outgoing=field("rtc-sdp"),incoming=field("rtc-sdp"),disconnect=field("rtcDisconnect");
       const result=field("rtcProgress"),report=message=>result.textContent=message;
-      const again="Nicht verbunden. Neues Angebot erstellen und die neuen Daten auf beiden Seiten austauschen.";
-      let slowTimer,busy=false;
+      const again="Nicht verbunden. Die Leitung erstellt ein neues Angebot. Der Gast fügt es ein und antwortet.";
+      let slowTimer,busy=false,attempt=0;
       const slow=(peer,instruction)=>{
         clearTimeout(slowTimer);
         slowTimer=setTimeout(()=>{
@@ -1497,7 +1525,6 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
       function closePeer(){
         clearTimeout(slowTimer);
         const old=pc;
-        if(old)setCollabStatus("Direktverbindung beendet",false);
         pc=null;
         if(dc){dc.onclose=null;dc.close();dc=null}
         old?.close();
@@ -1532,6 +1559,7 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
         if(!window.RTCPeerConnection)return report("Nicht verbunden. Dieser Browser unterstützt WebRTC hier nicht.");
         if(dc?.readyState==="open")return report("Nachrichtenkanal offen. Vor einem neuen Versuch zuerst trennen.");
         busy=true;
+        const id=++attempt;
         try{
           if(step===3){
             if(!pc||pc.signalingState!=="have-local-offer")return report("Kein ausstehendes Angebot. Als Leitung mit Schritt 1 beginnen.");
@@ -1566,19 +1594,22 @@ dialog::backdrop{background:rgba(34,30,50,.38);backdrop-filter:blur(3px)}
             const timer=setTimeout(finish,3500);
             peer.addEventListener("icegatheringstatechange",check);check()
           });
-          if(pc!==peer)return;
+          if(pc!==peer||id!==attempt||dc?.readyState==="open")return;
           outgoing.value=JSON.stringify(peer.localDescription);
           const hint=guest?"Antwort bereit. An die Leitung zurückgeben und auf Schritt 3 warten.":"Angebot bereit. An den Gast geben, dann die Antwort einfügen und Schritt 3 wählen.";
           report(hint);slow(peer,hint)
         }catch(error){
+          if(id!==attempt)return;
+          clearTimeout(slowTimer);
           const message=error.message.startsWith("Bitte ")?error.message:"Verbindungsdaten oder Servereinstellungen ungültig. Bitte Eingaben prüfen und erneut versuchen.";
           report("Nicht verbunden. "+message)
-        }finally{busy=false}
+        }finally{if(id===attempt)busy=false}
       }
       create.onclick=()=>{ return exchange(1)};
       respond.onclick=()=>exchange(2);
       accept.onclick=()=>exchange(3);
       disconnect.onclick=()=>{
+        attempt++;busy=false;
         closePeer();outgoing.value=incoming.value="";
         report(again);(create.disabled?respond:create).focus()
       }

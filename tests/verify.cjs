@@ -63,8 +63,46 @@ async function main(engine){
   return p
  }
  try{
+ {
+  const ui=await page()
+  const icon=async name=>{
+   const button=ui.getByRole('button',{name,exact:true})
+   assert.equal(await button.locator('svg').getAttribute('width'),'20')
+   await button.press('Enter')
+  }
+
+  await ui.click('[data-view=pipeline]')
+  const post=id=>ui.evaluate(id=>JSON.stringify(testApi.state.posts.find(p=>p.id===id)),id)
+  const drag=async id=>ui.dragAndDrop('.k-card[data-post-id='+id+']','.k-col[data-status=geplant]')
+  await drag('p_demo_3')
+  assert.match(await ui.innerText('#toast'),/Review.*Freigabe/)
+  assert.equal(JSON.parse(await post('p_demo_3')).status,'review')
+  const before=await post('p_demo_2')
+  await drag('p_demo_2');assert.match(await ui.innerText('#toast'),/Bleibt im Review.*Freigabe/)
+  assert.equal(await post('p_demo_2'),before)
+  await icon('Rückgängig')
+  assert.equal(JSON.parse(await post('p_demo_3')).status,'entwurf')
+  await icon('Wiederholen')
+  assert.equal(JSON.parse(await post('p_demo_3')).status,'review')
+  await ui.setViewportSize({width:320,height:820})
+  await ui.press('.k-card[data-post-id=p_demo_2]','Enter')
+  const original=await post('p_demo_2')
+  await ui.selectOption('#f-status','geplant');await ui.press('#comp-save','Enter')
+  assert.match(await ui.innerText('#toast'),/Bleibt im Review.*Freigabe/)
+  assert.equal(await post('p_demo_2'),original)
+  assert.equal(await ui.inputValue('#f-status'),'review')
+  const box=await ui.locator('#toast').boundingBox()
+  assert.ok(box.x>=0&&box.x+box.width<=320)
+  await ui.selectOption('#f-status','approved');await ui.click('#comp-save')
+  await ui.selectOption('#f-status','geplant');await ui.click('#comp-save')
+  assert.equal(JSON.parse(await post('p_demo_2')).status,'geplant')
+  await ui.fill('#f-title','Neue Version');await ui.click('#comp-save')
+  assert.match(await ui.innerText('#toast'),/Review.*Freigabe/)
+  assert.equal(JSON.parse(await post('p_demo_2')).status,'review')
+  await ui.context().close()
+ }
  await twoWindows(browser,url,src,fileAction)
- if(engine==='chromium'){
+ {
   const leader=await page('rtc'),visitor=await page('rtc')
 
   for(const tab of [leader,visitor]){
@@ -73,20 +111,30 @@ async function main(engine){
    assert.match(await tab.textContent('#rtcProgress'),/Nicht verbunden/)
    assert.ok(await tab.isDisabled('#rtcDisconnect'))
   }
+  const local=async tab=>assert.match(await tab.innerText("#c-status-box"),/^Lokaler Raum/)
+  for(const tab of [leader,visitor])await local(tab)
   await visitor.fill('#rtc-sdp','{}');await visitor.click('#rtc-answer')
   await visitor.waitForFunction(()=>document.querySelector('#rtcProgress').textContent.includes('vollständige Angebot'))
   for(let i=0;i<2;i++){
    await leader.click('#rtc-offer');await leader.waitForFunction(()=>document.querySelector('#rtcProgress').textContent.startsWith('Angebot bereit'))
    await visitor.fill('#rtc-sdp',await leader.inputValue('#rtc-sdp'))
    await visitor.click('#rtc-answer');await visitor.waitForFunction(()=>document.querySelector('#rtcProgress').textContent.startsWith('Antwort bereit'))
+   for(const tab of [leader,visitor])await local(tab)
    await leader.fill('#rtc-sdp',await visitor.inputValue('#rtc-sdp'));await leader.click('#rtc-accept')
+   await leader.waitForFunction(()=>/aufgebaut|Nachrichtenkanal offen/.test(document.querySelector('#rtcProgress').innerText))
    for(const tab of [leader,visitor]){
-    await tab.waitForFunction(()=>document.querySelector('#rtcProgress').textContent.startsWith('Nachrichtenkanal offen'))
+    await local(tab)
+    if(engine==='chromium')await tab.waitForFunction(()=>document.querySelector('#rtcProgress').textContent.startsWith('Nachrichtenkanal offen'))
     assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)
    }
    await leader.click('#rtcDisconnect')
-   for(const tab of [leader,visitor])await tab.waitForFunction(()=>document.querySelector('#rtcProgress').textContent.startsWith('Nicht verbunden'))
+   if(engine==='webkit'&&await visitor.isEnabled('#rtcDisconnect'))await visitor.click('#rtcDisconnect')
+   for(const tab of [leader,visitor]){
+    await tab.waitForFunction(()=>document.querySelector('#rtcProgress').textContent.startsWith('Nicht verbunden'))
+    await local(tab)
+   }
   }
+  console.log('Lokaler Raum und zwei Verbindungsversuche OK')
   await visitor.context().close();await leader.context().close()
  }
  const p=await page(),click=s=>p.locator(s).click(),fill=(s,v)=>p.locator(s).fill(v),val=s=>p.inputValue(s),txt=s=>p.locator(s).textContent()

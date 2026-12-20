@@ -74,3 +74,11 @@ Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tes
 ## Gespeicherte Beiträge in weiteren Dateitabs anzeigen
 
 Eine neue Fassung erreicht die Pipeline im zweiten Fenster und den JSON-Export. Der Abgleich benutzt die vorhandenen Beiträge und ihre Historie. Bilder werden nicht als neue Nachrichten verteilt. Beide Browser öffnen die App direkt als Datei und an einem vollständig lokal abgefangenen gemeinsamen HTTPS-Ursprung.
+
+## Lokaler Raum und Direktverbindung
+
+Der lokale Raum behält seine eigene Anzeige. Zwei getrennte Browserkontexte tauschen zweimal Angebot und Antwort ohne externe ICE-Server aus. Geprüft werden beide Anzeigen bei Antwort, Übernahme, Abbruch und erneutem Aufbau. Chromium muss den echten Nachrichtenkanal öffnen. In WebKit belegt diese Probe den Signalaustausch und den manuellen Abbruch, keine erfolgreiche Datenübertragung.
+
+### Planung und Freigabe
+
+Zwei Karten werden auf „Geplant“ gezogen. Der Entwurf wechselt zur Prüfung, die zweite Karte bleibt ohne Änderung an Verlauf und Zeitstempel im Review. Beide Rückmeldungen nennen die fehlende Freigabe. Die Tastaturprobe auf 320 Pixel Breite wiederholt die Statuswahl, gibt den Beitrag frei, plant ihn und prüft nach einer Titeländerung die erneute Freigabepflicht. Beide beschrifteten SVG-Pfeile machen den ersten Wechsel rückgängig und stellen ihn wieder her.
