@@ -82,3 +82,26 @@ Der lokale Raum behält seine eigene Anzeige. Zwei getrennte Browserkontexte tau
 ### Planung und Freigabe
 
 Zwei Karten werden auf „Geplant“ gezogen. Der Entwurf wechselt zur Prüfung, die zweite Karte bleibt ohne Änderung an Verlauf und Zeitstempel im Review. Beide Rückmeldungen nennen die fehlende Freigabe. Die Tastaturprobe auf 320 Pixel Breite wiederholt die Statuswahl, gibt den Beitrag frei, plant ihn und prüft nach einer Titeländerung die erneute Freigabepflicht. Beide beschrifteten SVG-Pfeile machen den ersten Wechsel rückgängig und stellen ihn wieder her.
+
+## Wiederherstellung prüfen
+
+Mit Node.js, Playwright und Chromium in einem frischen, isolierten Browserprofil ausführen. `CHROMIUM_PATH` kann auf eine lokale Chrome-Anwendung zeigen. Der Test lädt die echte HTML-Datei über einen abgefangenen Testursprung, betätigt die Bedienelemente, beendet den Renderer über `Page.crash` und öffnet die App in demselben Profil erneut.
+
+```sh
+node tests/session-crash.cjs
+node tests/session-crash.cjs --webkit
+node tests/session-crash.cjs --fallback
+node tests/session-crash.cjs --conflict
+node tests/session-crash.cjs --conflict --webkit
+```
+
+Geprüft wird die Wiederherstellung für den neuen Beitrag. In WebKit wird der Tab geschlossen. Mit der Option `--pages` wird die veröffentlichte Seite abgerufen und mit der lokalen Datei verglichen. `--fallback` simuliert vollen Zwischenspeicher und kontrolliert den Warnhinweis sowie die normale Speicherung. Anschließend wird die Web-Locks-API im Test deaktiviert. Die Prüfung kontrolliert die Wartefrist und versetzt die Zeit ausschließlich für den Wiederanlauf um 31 Sekunden. Im Konflikttest ist der schnelle Nachrichtenaustausch über BroadcastChannel testweise abgeschaltet. Tab A bricht während der Speicherung ab. Tab B speichert einen abweichenden Stand. Beim nächsten Start prüft der Test die aktive Fassung, den separaten JSON-Download der anderen Fassung, Abbruch und Bestätigung beim Verwerfen der Zwischenkopie. Ein zweiter Lauf hält die Datenbank bis zum Absturz in einem neutralen Tab besetzt. So prüft er auch das Zeitfenster vor Abschluss der normalen Speicherung.
+
+## Quellen und Lizenztexte prüfen
+
+Die beiden folgenden Läufe öffnen die Offline-Ansicht mit Touch beziehungsweise Tastatur, vergleichen die aufgeklappten Texte mit den Projektdateien und prüfen Escape, Fokusrückkehr und Linkziel. Das externe Ziel wird lokal abgefangen. Mit `--pages` als letztem Argument prüft der Test die öffentliche Seite und vergleicht die HTML-Datei byteweise.
+
+```sh
+node tests/licenses.cjs chromium
+node tests/licenses.cjs webkit
+```
